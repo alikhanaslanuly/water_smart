@@ -12,6 +12,7 @@ import HistoryPage from "./pages/History";
 import EventsPage from "./pages/Events";
 import DevicePage from "./pages/DeviceStatus";
 import SettingsPage from "./pages/ThresholdSettings";
+import BaselineDashboard from "./pages/BaselineDashboard";
 
 const NAV: { label: Page; icon: typeof Home }[] = [
   { label: "Dashboard", icon: Home },
@@ -31,6 +32,8 @@ function loadThresholds(): Thresholds {
     return { warning, critical, offlineTimeout: offlineTimeout ?? DEFAULTS.offlineTimeout, trendEnabled: typeof raw?.trendEnabled === "boolean" ? raw.trendEnabled : DEFAULTS.trendEnabled };
   } catch { return DEFAULTS; }
 }
+
+const baselineVariant = new URLSearchParams(window.location.search).get("variant") === "baseline";
 
 const lastValid = (list: Measurement[]) => {
   for (let i = list.length - 1; i >= 0; i--) if (list[i].sensorOk && list[i].level !== null) return list[i];
@@ -126,6 +129,15 @@ export default function App() {
     isLive: apiConfigured, thresholdsKnown, setPage, apiNote: live.statusError, historyNote: live.historyError, eventsNote: live.eventsError,
     saveLiveThresholds
   };
+
+  if (baselineVariant) {
+    return (
+      <div className="app">
+        <header className="top"><div className="brand"><Droplet size={34} fill="#1f8bff" color="#1f8bff" /><span>Smart Drainage System</span></div></header>
+        <main className="main solo" id="main" tabIndex={-1}><BaselineDashboard {...ctx} /></main>
+      </div>
+    );
+  }
 
   return (
     <div className="app">

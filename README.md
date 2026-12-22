@@ -49,6 +49,7 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 08 | [UX and prototype](docs/08-ux-prototype.md) |
 | 09 | [Verification and evaluation plan](docs/09-verification-and-evaluation-plan.md) |
 | 10 | [Project management and risks](docs/10-project-management-and-risks.md) |
+| 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
 
 ## Project links
 
@@ -61,7 +62,7 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 cd frontend
 npm install
 npm run dev        # http://localhost:5173, mock data unless VITE_API_BASE_URL is set
-npm test           # contract and freshness unit tests
+npm test           # contract, freshness, contrast and accessibility tests
 ```
 
 Setup, run and test instructions for the backend, simulator and firmware will be added when the code is available.

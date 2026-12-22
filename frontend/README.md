@@ -93,6 +93,8 @@ npm test
 npm run mock-api
 ```
 
-`npm test` runs the contract-validation and freshness-classification unit tests (supporting VT-06 and VT-08). `npm run mock-api` starts a stand-in API on port 8080 for trying live mode before the Go service exists; switch its behaviour with `curl -X POST localhost:8080/__scenario/<name>` where `<name>` is `normal`, `rising`, `sensor_fault`, `offline`, `no_data`, `server_error` or `malformed`. The admin key defaults to `change-me-admin-key`.
+`npm test` runs the contract-validation and freshness-classification unit tests (supporting VT-06 and VT-08), the WCAG contrast test and jsdom axe-core checks of every page and banner state (supporting VT-17), and the baseline-variant test. `npm run mock-api` starts a stand-in API on port 8080 for trying live mode before the Go service exists; switch its behaviour with `curl -X POST localhost:8080/__scenario/<name>` where `<name>` is `normal`, `rising`, `sensor_fault`, `offline`, `no_data`, `server_error` or `malformed`. The admin key defaults to `change-me-admin-key`.
+
+Opening the app with `?variant=baseline` shows only the level and the chart, with no state banner, freshness information or navigation. It is the comparison view for the usability study (H-02, see `docs/11-usability-study.md`).
 
 Do not treat successful UI rendering as proof of backend or sensor integration.
