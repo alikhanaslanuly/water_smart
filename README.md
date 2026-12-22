@@ -50,6 +50,7 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 09 | [Verification and evaluation plan](docs/09-verification-and-evaluation-plan.md) |
 | 10 | [Project management and risks](docs/10-project-management-and-risks.md) |
 | 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
+| 12 | [Operator interview and evidence audit](docs/12-operator-interview-and-evidence-audit.md) |
 
 ## Project links
 

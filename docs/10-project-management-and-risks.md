@@ -131,7 +131,7 @@ P = probability, I = impact (L/M/H).
 | R-06 | Timeout rule differs between components | M | M | Single value 15 s (decision D-01); test across components | Bekarys |
 | R-07 | Unreliable trend shown as precise | M | H | Suppression rules; advisory label | Bekarys / Nursultan |
 | R-08 | Credentials exposed in browser/repository | M | H | Local-only key; `.env.example`; history audit | All |
-| R-09 | Interview summaries not confirmed by respondents | M | H | Send confirmation messages (evidence file §7); add operator interview | Nursultan |
+| R-09 | Interview summaries not confirmed by respondents | M | H | Send confirmation messages (evidence file, "Respondent confirmation"); add operator interview ([12](12-operator-interview-and-evidence-audit.md)) | Nursultan |
 | R-10 | Missing supervisor-review records | M | H | Log request and actual remarks with commit links | Alikhan |
 | R-11 | Prototype mistaken for the integrated application | M | M | Mock-data badge; caption states mock data; demo only verified builds | Nursultan |
 | R-12 | Physical actuation from stale input | L | H | No physical pump in scope; block simulated action | All |
