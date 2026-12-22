@@ -1,4 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
+import type { Theme } from "../theme";
 
 export type Page = "Dashboard" | "History" | "Events" | "Device Status" | "Threshold Settings";
 export type DrainState = "NORMAL" | "WARNING" | "CRITICAL" | "UNKNOWN";
@@ -75,4 +76,5 @@ export interface Ctx {
   historyNote: string | null;
   eventsNote: string | null;
   saveLiveThresholds: (warning: number, critical: number, adminKey: string) => Promise<void>;
+  theme: Theme;
 }

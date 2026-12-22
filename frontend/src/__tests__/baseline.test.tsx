@@ -9,12 +9,14 @@ beforeAll(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   window.history.pushState({}, "", "/");
   vi.resetModules();
 });
 
 describe("baseline variant (H-02)", () => {
   it("shows only the level and the chart, with no navigation, banner or freshness information", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
     window.history.pushState({}, "", "/?variant=baseline");
     vi.resetModules();
     const { default: App } = await import("../App");
@@ -27,6 +29,7 @@ describe("baseline variant (H-02)", () => {
   });
 
   it("shows the full interface without the variant parameter", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
     vi.resetModules();
     const { default: App } = await import("../App");
     render(<App />);

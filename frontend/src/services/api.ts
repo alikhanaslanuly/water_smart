@@ -3,6 +3,8 @@ import type { DrainEvent, DrainState, Measurement, Severity, StatusResponse } fr
 const base = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 export const deviceId = import.meta.env.VITE_DEVICE_ID || "esp32-001";
 export const apiConfigured = Boolean(base);
+export const demoMode = import.meta.env.VITE_DEMO_MODE === "true";
+export const isDemoEnabled = () => !apiConfigured && import.meta.env.VITE_DEMO_MODE === "true";
 
 const REQUEST_TIMEOUT_MS = 4000;
 export const HISTORY_LIMIT = 1000;

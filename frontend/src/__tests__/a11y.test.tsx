@@ -13,7 +13,10 @@ beforeAll(() => {
   vi.spyOn(console, "warn").mockImplementation(() => {});
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 const audit = async (container: Element) => {
   const result = await axe.run(container, {
@@ -26,16 +29,38 @@ const audit = async (container: Element) => {
 const PAGES = ["Dashboard", "History", "Events", "Device Status", "Threshold Settings"];
 
 describe("axe structural checks (VT-17)", () => {
-  it.each(PAGES)("%s has no WCAG A/AA violations", async name => {
+  it.each(PAGES)("%s has no WCAG A/AA violations in demo mode", async name => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
     const { container } = render(<App />);
     fireEvent.click(screen.getByRole("button", { name }));
     expect(await audit(container)).toEqual([]);
   });
 
+  it("shows server unavailable instead of demo data or Online when API and demo flag are unset", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "false");
+    const { container } = render(<App />);
+    expect(screen.getByText("SERVER DATA UNAVAILABLE")).toBeTruthy();
+    expect(screen.queryByText("Demo / Mock Data")).toBeNull();
+    expect(screen.queryByText("Online")).toBeNull();
+    expect(await audit(container)).toEqual([]);
+  });
+
   it("marks the current page in the navigation", () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "History" }));
     expect(screen.getByRole("button", { name: "History" }).getAttribute("aria-current")).toBe("page");
+  });
+
+  it("toggles between light and dark themes cleanly with no WCAG violations", async () => {
+    vi.stubEnv("VITE_DEMO_MODE", "true");
+    const { container } = render(<App />);
+    const toggle = screen.getByRole("button", { name: /switch to dark theme/i });
+    fireEvent.click(toggle);
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(await audit(container)).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: /switch to light theme/i }));
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 
   const CONDITIONS: Condition[] = ["connecting", "backend_down", "offline", "no_data", "sensor_fault", "stale", "current"];

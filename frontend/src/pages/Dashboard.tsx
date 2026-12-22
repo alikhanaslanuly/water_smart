@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
-import { Clock3, Droplet, AlertTriangle, FileText, TrendingUp, Wifi } from "lucide-react";
+import { AlertTriangle, Clock3, Droplet, FileText, Gauge, Radio, TrendingUp, Wifi } from "lucide-react";
 import type { Ctx, DrainEvent, Measurement } from "../types/telemetry";
+import { deviceId } from "../services/api";
 import { Banner, Dot } from "../components/StatusBadge";
-import { LevelChart } from "../components/LevelChart";
-import { Card, DateStamp, Kpi, Select, Title } from "../ui";
-import { RANGES, fmtAge, fmtDate, fmtHMS, fmtShortDT, rangeHours } from "../format";
+import { LevelChart, yScaleFor } from "../components/LevelChart";
+import { TankGauge } from "../components/TankGauge";
+import { CapsuleMeter, RangePills, Sparkline } from "../components/MicroViz";
+import { Card, DateStamp, Kpi, Title } from "../ui";
+import { RANGES, fmtAge, fmtDate, fmtHMS, fmtShortDT, r1, rangeHours } from "../format";
 
 export default function Dashboard(c: Ctx) {
   const [range, setRange] = useState("Last 6 hours");
@@ -14,35 +17,166 @@ export default function Dashboard(c: Ctx) {
     [c.measurements, c.lastTs, h]
   );
   const recent = c.events.slice(0, 4);
+  const sparkValues = useMemo(
+    () => c.measurements.filter(m => m.sensorOk && m.level !== null).slice(-18).map(m => m.level as number),
+    [c.measurements]
+  );
+
+  const scaleMax = yScaleFor(c.crit, c.level ?? 0).max;
+  const pctScale = c.level !== null ? Math.min(100, Math.max(0, (c.level / scaleMax) * 100)) : 0;
+  const warnPos = Math.min(98, (c.warn / scaleMax) * 100);
+  const critPos = Math.min(98, (c.crit / scaleMax) * 100);
+  const pctCrit = c.level !== null && c.crit > 0 ? Math.min(100, Math.round((c.level / c.crit) * 100)) : 0;
+  const margin = c.level !== null ? r1(c.crit - c.level) : null;
+  const stateTone = c.state === "CRITICAL" ? "critical" : c.state === "WARNING" ? "warning" : c.state === "UNKNOWN" ? "unknown" : "normal";
+  const meterTone = c.state === "CRITICAL" ? "critical" : c.state === "WARNING" ? "warning" : "normal";
+
   return (
     <>
-      <Title right={<DateStamp now={c.now} />}>Dashboard</Title>
+      <Title
+        eyebrow="Live Telemetry Overview"
+        right={
+          <div className="title-meta">
+            <span className="channel-chip">
+              <Radio size={14} aria-hidden="true" />
+              <strong>{deviceId}</strong> · Site A
+            </span>
+            <DateStamp now={c.now} />
+          </div>
+        }
+      >
+        Dashboard
+      </Title>
       <Banner state={c.state} condition={c.condition} level={c.level} lastValidTs={c.lastValidTs} validAgeSec={c.validAgeSec} apiNote={c.apiNote} />
-      <div className="kpis five">
-        <Kpi icon={Droplet} label={c.isCurrent ? "Current Water Level" : "Last Valid Water Level"} value={<>{c.level ?? "—"}<small> cm</small></>}
-          sub={c.delta !== null && <b className="delta">{c.delta >= 0 ? "↑ +" : "↓ "}{c.delta} cm</b>} extra={c.delta !== null && <div className="kpi-s">from last reading</div>} />
-        <Kpi icon={Clock3} label="Last Valid Reading" value={c.lastValidTs ? <span className="two">{fmtDate(c.lastValidTs)}<br />{fmtHMS(c.lastValidTs)}</span> : <>—</>}
-          sub={c.lastValidTs ? `${fmtAge(c.validAgeSec)} ago` : "No valid reading yet"} />
-        <Kpi icon={Wifi} label="Device Status" value={<>{c.online === null ? "Unknown" : c.online ? "Online" : "Offline"} <i className={`dot ${c.online === null ? "gray" : c.online ? "green" : "red"}`} /></>}
-          sub={c.online === null ? "No server data" : c.lastSeenTs ? `Last contact ${fmtHMS(c.lastSeenTs)}` : "No contact yet"} />
-        <Kpi icon={AlertTriangle} tone="orange" label="Warning Threshold" value={c.thresholdsKnown ? <>{c.warn} cm</> : <>—</>} />
-        <Kpi icon={AlertTriangle} tone="red" label="Critical Threshold" value={c.thresholdsKnown ? <>{c.crit} cm</> : <>—</>} />
+
+      <div className="bento-top">
+        <div className="card hero-card">
+          <div className="kpi-top">
+            <div className="kpi-l">{c.isCurrent ? "Current Water Level" : "Last Valid Water Level"}</div>
+            <span className={`kpi-icon-box ${stateTone === "critical" ? "red" : stateTone === "warning" ? "orange" : "blue"}`} aria-hidden="true">
+              <Droplet size={16} />
+            </span>
+          </div>
+          <div className="hero-card-row">
+            <div>
+              <div className="hero-big">
+                {c.level ?? "—"}
+                <small>cm</small>
+              </div>
+              <div className="hero-sub-row">
+                {c.delta !== null && <span className="delta">{c.delta >= 0 ? "↑ +" : "↓ "}{c.delta} cm</span>}
+                <span className="kpi-s">{c.delta !== null ? "vs last reading" : "awaiting next sample"}</span>
+              </div>
+            </div>
+            <Sparkline values={sparkValues} theme={c.theme} tone={stateTone} />
+          </div>
+          <div>
+            <div className="zone-track" aria-hidden="true">
+              <div className={`zone-track-fill ${meterTone}`} style={{ width: `${pctScale}%` }} />
+              <span className="zone-track-mark" style={{ left: `${warnPos}%` }} />
+              <span className="zone-track-mark" style={{ left: `${critPos}%` }} />
+            </div>
+            <div className="zone-track-labels" aria-hidden="true">
+              <span>0 cm</span>
+              <span>W {c.warn}</span>
+              <span>C {c.crit}</span>
+              <span>{scaleMax} cm</span>
+            </div>
+          </div>
+        </div>
+
+        <Kpi
+          icon={Clock3}
+          label="Last Valid Reading"
+          value={c.lastValidTs ? <span className="two">{fmtDate(c.lastValidTs)}<br />{fmtHMS(c.lastValidTs)}</span> : <>—</>}
+          sub={c.lastValidTs ? `${fmtAge(c.validAgeSec)} ago` : "No valid reading yet"}
+        />
+        <Kpi
+          icon={Wifi}
+          tone={c.online === false ? "red" : c.online ? "green" : "blue"}
+          label="Device Status"
+          value={
+            <>
+              {c.online === null ? "Unknown" : c.online ? "Online" : "Offline"}{" "}
+              <i className={`dot ${c.online === null ? "gray" : c.online ? "green pulse" : "red"}`} aria-hidden="true" />
+            </>
+          }
+          sub={c.online === null ? "No server data" : c.lastSeenTs ? `Last contact ${fmtHMS(c.lastSeenTs)}` : "No contact yet"}
+        />
+        <Kpi
+          icon={AlertTriangle}
+          tone="orange"
+          label="Warning Threshold"
+          value={c.thresholdsKnown ? <>{c.warn}<small> cm</small></> : <>—</>}
+          sub="Advisory limit"
+        />
+        <Kpi
+          icon={AlertTriangle}
+          tone="red"
+          label="Critical Threshold"
+          value={c.thresholdsKnown ? <>{c.crit}<small> cm</small></> : <>—</>}
+          sub="Overflow limit"
+        />
       </div>
+
       <div className="grid-dash">
-        <Card title="Water Level History" icon={TrendingUp} action={<Select label="" ariaLabel="Time range" value={range} onChange={setRange} options={RANGES} />}>
-          <LevelChart data={data} warn={c.warn} crit={c.crit} height={440} />
+        <Card
+          title="Water Level History"
+          icon={TrendingUp}
+          action={<RangePills value={range} onChange={setRange} options={RANGES} />}
+        >
+          <LevelChart data={data} warn={c.warn} crit={c.crit} height={445} theme={c.theme} />
         </Card>
         <div className="stack">
-          <Card title="Estimated time to critical" icon={Clock3}>
-            {c.eta !== null
-              ? <div className="eta">{c.eta}<small> min</small></div>
-              : <div className="eta na">Forecast unavailable</div>}
-            <p className="muted">Based on recent water level trend.<br />Estimate is shown only when recent data are sufficient.</p>
+          <Card title="Channel Gauge & Forecast" icon={Gauge}>
+            <div className="depth-panel">
+              <div className="gauge-box">
+                <TankGauge level={c.level} warn={c.warn} crit={c.crit} state={c.state} theme={c.theme} height={196} />
+              </div>
+              <div className="depth-stats">
+                <div className="depth-readout">
+                  <div className="depth-readout-label">Estimated time to critical</div>
+                  {c.eta !== null ? (
+                    <div className="eta">
+                      {c.eta}
+                      <small> min</small>
+                    </div>
+                  ) : (
+                    <div className="eta na">Forecast unavailable</div>
+                  )}
+                  <p className="muted">Based on recent trend when data are sufficient.</p>
+                </div>
+                <div className="depth-readout">
+                  <div className="depth-readout-label">Critical Headroom</div>
+                  <CapsuleMeter percent={pctCrit} segments={14} tone={meterTone} />
+                  <div className="depth-meta-row">
+                    <span>{c.level !== null ? `${pctCrit}% limit` : "No reading"}</span>
+                    <span>
+                      {margin === null
+                        ? "—"
+                        : margin >= 0
+                          ? `${margin} cm free`
+                          : `+${Math.abs(margin)} cm`}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </Card>
-          <Card title="Recent Events" icon={FileText} action={<button className="link" onClick={() => c.setPage("Events")}>View All</button>}>
+          <Card
+            title="Recent Events"
+            icon={FileText}
+            action={<button className="link" onClick={() => c.setPage("Events")}>View All</button>}
+          >
             <ul className="recent">
               {recent.map((e: DrainEvent) => (
-                <li key={e.id}><Dot s={e.severity} /><div><span className="muted">{fmtShortDT(e.timestamp)}</span><p>{e.description}</p></div></li>
+                <li key={e.id}>
+                  <Dot s={e.severity} />
+                  <div>
+                    <span className="muted">{fmtShortDT(e.timestamp)}</span>
+                    <p>{e.description}</p>
+                  </div>
+                </li>
               ))}
             </ul>
           </Card>
