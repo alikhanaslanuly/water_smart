@@ -10,5 +10,12 @@ export const cap = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 export const r1 = (n: number) => Math.round(n * 10) / 10;
 export const tipProps = { contentStyle: { borderRadius: 8, border: "1px solid #e5eaf2", fontSize: 12 }, labelFormatter: (v: string) => fmtHM(v), formatter: (v: number | string) => [`${v} cm`, "Level"] } as any;
 export const xTick = (v: string) => fmtHM(v);
-export const rangeHours = (r: string) => Number(/\d+/.exec(r)?.[0]) || 6; // "Last 12 hours" -> 12
+export const rangeHours = (r: string) => Number(/\d+/.exec(r)?.[0]) || 6;
 export const RANGES = ["Last 2 hours", "Last 6 hours", "Last 12 hours"];
+export const fmtAge = (sec: number | null) => {
+  if (sec === null) return "—";
+  const s = Math.max(0, Math.round(sec));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${p2(s % 60)} s`;
+  return `${Math.floor(s / 3600)} h ${p2(Math.floor((s % 3600) / 60))} min`;
+};

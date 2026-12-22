@@ -9,7 +9,7 @@ Source: Unified Diploma Project Report, Section 8.
 | Implementation | Five React + TypeScript views in a single-page application (`frontend/`) |
 | How it runs | Locally on a Vite development server, `http://localhost:5173` |
 | Data | **Mock data** — the header shows a "Demo / Mock Data" badge |
-| Backend link | **Not yet connected** to the Go API (planned in DIP-19 → DIP-26) |
+| Backend link | UI side of DIP-26 implemented against contract v1.1 and checked with a mock API; not yet run against the Go service |
 | Failure-state screens | Two design concepts (offline, invalid threshold input), not yet implemented |
 
 **To run the prototype:** `cd frontend && npm install && npm run dev`, then open `http://localhost:5173`.

@@ -1,7 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AlertTriangle, Bell, Cpu, Droplet, History, Home, Info, Settings } from "lucide-react";
-import { apiConfigured, fetchLiveStatus } from "./services/api";
-import type { ConfigChange, Ctx, DrainEvent, DrainState, Measurement, Page, StatusResponse, Thresholds } from "./types/telemetry";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, Bell, Cpu, Droplet, History, Home, Settings } from "lucide-react";
+import { apiConfigured, putThresholds } from "./services/api";
+import { useLiveData } from "./useLiveData";
+import { assess, OFFLINE_TIMEOUT_SEC } from "./status";
+import type { Assessment } from "./status";
+import type { ConfigChange, ConnEvent, Ctx, DrainEvent, DrainState, Measurement, Page, Thresholds } from "./types/telemetry";
 import { CRIT_DEFAULT, WARN_DEFAULT, makeConnEvents, makeEvents, makeMeasurements, stateFor } from "./data";
 import { fmtFull, r1 } from "./format";
 import Dashboard from "./pages/Dashboard";
@@ -19,7 +22,6 @@ const NAV: { label: Page; icon: typeof Home }[] = [
 ];
 const DEFAULTS: Thresholds = { warning: WARN_DEFAULT, critical: CRIT_DEFAULT, offlineTimeout: 15, trendEnabled: true };
 
-/** Read thresholds from localStorage, ignoring anything that is not a valid saved configuration. */
 function loadThresholds(): Thresholds {
   try {
     const raw = JSON.parse(localStorage.getItem("drainage-thresholds") ?? "null");
@@ -30,83 +32,111 @@ function loadThresholds(): Thresholds {
   } catch { return DEFAULTS; }
 }
 
+const lastValid = (list: Measurement[]) => {
+  for (let i = list.length - 1; i >= 0; i--) if (list[i].sensorOk && list[i].level !== null) return list[i];
+  return null;
+};
+
 export default function App() {
   const [page, setPage] = useState<Page>("Dashboard");
   const [now, setNow] = useState(new Date());
   const [seed] = useState(() => Date.now());
-  const [measurements, setMeasurements] = useState<Measurement[]>(() => makeMeasurements(seed));
-  const [events] = useState<DrainEvent[]>(() => makeEvents(seed));
-  const [connEvents] = useState(() => makeConnEvents(seed));
-  const [saved, setSaved] = useState<Thresholds>(loadThresholds);
-  const [changes, setChanges] = useState<ConfigChange[]>(() => [
+  const [demoMeasurements, setDemoMeasurements] = useState<Measurement[]>(() => (apiConfigured ? [] : makeMeasurements(seed)));
+  const [demoEvents] = useState<DrainEvent[]>(() => (apiConfigured ? [] : makeEvents(seed)));
+  const [demoConnEvents] = useState<ConnEvent[]>(() => (apiConfigured ? [] : makeConnEvents(seed)));
+  const [savedDemo, setSavedDemo] = useState<Thresholds>(loadThresholds);
+  const [changes, setChanges] = useState<ConfigChange[]>(() => apiConfigured ? [] : [
     { id: 1, timestamp: new Date(seed - 2 * 60000).toISOString(), parameter: "Warning Threshold", oldValue: "55 cm", newValue: "60 cm", by: "User" },
     { id: 2, timestamp: new Date(seed - 2 * 60000).toISOString(), parameter: "Critical Threshold", oldValue: "70 cm", newValue: "75 cm", by: "User" },
     { id: 3, timestamp: new Date(seed - 2 * 86400000).toISOString(), parameter: "Offline Timeout", oldValue: "10 s", newValue: "15 s", by: "User" },
     { id: 4, timestamp: new Date(seed - 7 * 86400000).toISOString(), parameter: "Trend Estimation", oldValue: "Disabled", newValue: "Enabled", by: "User" }
   ]);
-  const [live, setLive] = useState<StatusResponse | null>(null);
-  const [apiNote, setApiNote] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState(new Date(seed - 12000));
+  const live = useLiveData(apiConfigured);
 
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
 
-  const mounted = useRef(true);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-
-  const poll = async () => {
-    if (!apiConfigured) return;
-    try {
-      const status = await fetchLiveStatus();
-      if (!mounted.current) return;
-      setLive(status); setApiNote(null); setLastRefresh(new Date());
-    } catch (e) {
-      if (!mounted.current) return;
-      setLive(null); setApiNote(e instanceof Error ? e.message : "Backend unreachable");
-    }
-  };
-  useEffect(() => { poll(); if (!apiConfigured) return; const t = setInterval(poll, 5000); return () => clearInterval(t); }, []);
-
   const refresh = () => {
-    if (apiConfigured) { poll(); return; }
+    if (apiConfigured) { live.refresh(); return; }
     setLastRefresh(new Date());
-    setMeasurements(makeMeasurements(Date.now()));
+    setDemoMeasurements(makeMeasurements(Date.now()));
   };
 
-  const isLive = !!live;
-  const latest = measurements[measurements.length - 1];
-  const prev = measurements[measurements.length - 2];
-  const level = isLive ? live!.level_cm : latest.level;
-  const warn = isLive ? live!.thresholds?.warning_cm ?? saved.warning : saved.warning;
-  const crit = isLive ? live!.thresholds?.critical_cm ?? saved.critical : saved.critical;
-  const state: DrainState = isLive ? live!.state : (stateFor(level, warn, crit) as DrainState);
-  const online = isLive ? live!.online : true;
-  const lastTs = isLive ? live!.last_seen_at : latest.timestamp;
-  const delta = !isLive && level !== null && prev?.level != null ? r1(level - prev.level) : null;
+  const saveLiveThresholds = async (warning: number, critical: number, adminKey: string) => {
+    await putThresholds(warning, critical, adminKey);
+    await live.refresh();
+  };
 
-  // trend estimate: least-squares slope over the last 6 valid readings; withheld if data are insufficient
+  const measurements = apiConfigured ? live.measurements : demoMeasurements;
+  const events = apiConfigured ? live.events : demoEvents;
+  const connEvents: ConnEvent[] = apiConfigured
+    ? live.events.filter(e => e.online !== undefined).map(e => ({ id: e.id, timestamp: e.timestamp, online: e.online as boolean, details: e.description }))
+    : demoConnEvents;
+
+  const status = live.status;
+  const demoLatest = demoMeasurements[demoMeasurements.length - 1];
+  const demoValid = lastValid(demoMeasurements);
+
+  const assessment: Assessment = apiConfigured
+    ? assess({ status, fetchedAt: live.fetchedAt, backendDown: live.statusError !== null, nowMs: now.getTime() })
+    : { condition: "current", isCurrent: true, validAgeSec: demoValid ? Math.max(0, Math.round((now.getTime() - new Date(demoValid.timestamp).getTime()) / 1000)) : null };
+  const { condition, isCurrent, validAgeSec } = assessment;
+  const contactKnown = apiConfigured ? condition !== "connecting" && condition !== "backend_down" : true;
+
+  const thresholdsKnown = apiConfigured ? status !== null : true;
+  const saved: Thresholds = apiConfigured
+    ? { warning: status?.thresholds.warning_cm ?? 15, critical: status?.thresholds.critical_cm ?? 20, offlineTimeout: OFFLINE_TIMEOUT_SEC, trendEnabled: true }
+    : savedDemo;
+  const warn = saved.warning;
+  const crit = saved.critical;
+
+  const level = apiConfigured ? status?.level_cm ?? null : demoLatest.level;
+  const state: DrainState = apiConfigured ? status?.state ?? "UNKNOWN" : (stateFor(level, warn, crit) as DrainState);
+  const online = apiConfigured ? (contactKnown && status ? status.online : null) : true;
+  const sensorOk = apiConfigured ? (contactKnown && status ? status.latest_sensor_ok : null) : true;
+  const lastValidTs = apiConfigured ? status?.last_valid_at ?? null : demoValid?.timestamp ?? null;
+  const lastSeenTs = apiConfigured ? status?.last_seen_at ?? null : demoLatest.timestamp;
+  const lastTs = lastSeenTs ?? (measurements.length ? measurements[measurements.length - 1].timestamp : new Date(seed).toISOString());
+
+  const validList = measurements.filter(m => m.sensorOk && m.level !== null);
+  const delta = isCurrent && level !== null && validList.length >= 2
+    ? r1((validList[validList.length - 1].level as number) - (validList[validList.length - 2].level as number))
+    : null;
+
   const eta = useMemo(() => {
-    if (isLive) { const t = live!.trend?.eta_to_critical_sec; return t ? Math.round(t / 60) : null; }
-    if (!saved.trendEnabled || level === null || level >= crit) return null;
-    const pts = measurements.filter(m => m.sensorOk && m.level !== null).slice(-6);
+    if (apiConfigured) {
+      const t = status?.trend?.eta_to_critical_sec;
+      return isCurrent && t ? Math.round(t / 60) : null;
+    }
+    if (!savedDemo.trendEnabled || level === null || level >= crit) return null;
+    const pts = demoMeasurements.filter(m => m.sensorOk && m.level !== null).slice(-6);
     if (pts.length < 5) return null;
     const xs = pts.map((_, i) => i * 5), ys = pts.map(p => p.level as number);
     const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
     const slope = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
     return slope > 0.05 ? Math.round((crit - level) / slope) : null;
-  }, [measurements, saved.trendEnabled, level, crit, isLive, live]);
+  }, [demoMeasurements, savedDemo.trendEnabled, level, crit, status, isCurrent]);
 
-  const ctx: Ctx = { level, warn, crit, state, online, lastTs, delta, eta, measurements, events, connEvents, now, saved, setSaved, changes, setChanges, refresh, isLive, setPage, apiNote };
+  const headerRefresh = apiConfigured ? (live.fetchedAt ? new Date(live.fetchedAt) : null) : lastRefresh;
+  const modeLabel = !apiConfigured ? "Demo / Mock Data" : condition === "backend_down" ? "Live — no server data" : "Live";
+
+  const ctx: Ctx = {
+    level, warn, crit, state, condition, isCurrent, online, sensorOk, lastTs, lastValidTs, lastSeenTs, validAgeSec, delta, eta,
+    measurements, events, connEvents, now, saved, setSaved: setSavedDemo, changes, setChanges, refresh,
+    isLive: apiConfigured, thresholdsKnown, setPage, apiNote: live.statusError, historyNote: live.historyError, eventsNote: live.eventsError,
+    saveLiveThresholds
+  };
 
   return (
     <div className="app">
       <a className="skip" href="#main">Skip to main content</a>
       <header className="top">
         <div className="brand"><Droplet size={34} fill="#1f8bff" color="#1f8bff" /><span>Smart Drainage System</span></div>
-        <span className={`mode ${isLive ? "live" : ""}`}>{isLive ? "Live" : "Demo / Mock Data"}</span>
+        <span className={`mode ${apiConfigured && condition !== "backend_down" ? "live" : ""}`}>{modeLabel}</span>
         <div className="top-r">
-          <span className="onl"><i className={`dot ${online ? "green" : "red"}`} />{online ? "Online" : "Offline"}</span>
+          <span className="onl"><i className={`dot ${online === null ? "gray" : online ? "green" : "red"}`} />{online === null ? "Unknown" : online ? "Online" : "Offline"}</span>
           <span className="sep" />
-          <span className="upd">Last updated: {fmtFull(lastRefresh)}</span>
+          <span className="upd">Last updated: {headerRefresh ? fmtFull(headerRefresh) : "—"}</span>
           <span className="sep" />
           <button className="icon-btn" aria-label="Notifications"><Bell size={20} /></button>
           <span className="avatar">U</span>
@@ -122,13 +152,11 @@ export default function App() {
         </nav>
       </aside>
       <main className="main" id="main" tabIndex={-1}>
-        {isLive && <div className="notice"><Info size={16} /> Connected to the live status endpoint. History, events and device metrics are still demo data.</div>}
-        {apiNote && <div className="notice"><Info size={16} /> Backend unavailable ({apiNote}) — showing clearly labelled demo data.</div>}
         {page === "Dashboard" && <Dashboard {...ctx} />}
         {page === "History" && <HistoryPage {...ctx} />}
         {page === "Events" && <EventsPage {...ctx} />}
         {page === "Device Status" && <DevicePage {...ctx} />}
-        {page === "Threshold Settings" && <SettingsPage {...ctx} />}
+        {page === "Threshold Settings" && <SettingsPage key={String(thresholdsKnown)} {...ctx} />}
       </main>
     </div>
   );

@@ -4,7 +4,7 @@ import type { Ctx, DrainEvent, Measurement } from "../types/telemetry";
 import { Banner, Dot } from "../components/StatusBadge";
 import { LevelChart } from "../components/LevelChart";
 import { Card, DateStamp, Kpi, Select, Title } from "../ui";
-import { RANGES, fmtDate, fmtHMS, fmtShortDT, rangeHours } from "../format";
+import { RANGES, fmtAge, fmtDate, fmtHMS, fmtShortDT, rangeHours } from "../format";
 
 export default function Dashboard(c: Ctx) {
   const [range, setRange] = useState("Last 6 hours");
@@ -17,14 +17,16 @@ export default function Dashboard(c: Ctx) {
   return (
     <>
       <Title right={<DateStamp now={c.now} />}>Dashboard</Title>
-      <Banner state={c.state} online={c.online} />
+      <Banner state={c.state} condition={c.condition} level={c.level} lastValidTs={c.lastValidTs} validAgeSec={c.validAgeSec} apiNote={c.apiNote} />
       <div className="kpis five">
-        <Kpi icon={Droplet} label={c.online ? "Current Water Level" : "Last Known Water Level"} value={<>{c.level ?? "—"}<small> cm</small></>}
+        <Kpi icon={Droplet} label={c.isCurrent ? "Current Water Level" : "Last Valid Water Level"} value={<>{c.level ?? "—"}<small> cm</small></>}
           sub={c.delta !== null && <b className="delta">{c.delta >= 0 ? "↑ +" : "↓ "}{c.delta} cm</b>} extra={c.delta !== null && <div className="kpi-s">from last reading</div>} />
-        <Kpi icon={Clock3} label="Last Measurement Time" value={<span className="two">{fmtDate(c.lastTs)}<br />{fmtHMS(c.lastTs)}</span>} />
-        <Kpi icon={Wifi} label="Device Status" value={<>{c.online ? "Online" : "Offline"} <i className={`dot ${c.online ? "green" : "red"}`} /></>} sub={c.online ? "Normal operation" : "No data within timeout"} />
-        <Kpi icon={AlertTriangle} tone="orange" label="Warning Threshold" value={<>{c.warn} cm</>} />
-        <Kpi icon={AlertTriangle} tone="red" label="Critical Threshold" value={<>{c.crit} cm</>} />
+        <Kpi icon={Clock3} label="Last Valid Reading" value={c.lastValidTs ? <span className="two">{fmtDate(c.lastValidTs)}<br />{fmtHMS(c.lastValidTs)}</span> : <>—</>}
+          sub={c.lastValidTs ? `${fmtAge(c.validAgeSec)} ago` : "No valid reading yet"} />
+        <Kpi icon={Wifi} label="Device Status" value={<>{c.online === null ? "Unknown" : c.online ? "Online" : "Offline"} <i className={`dot ${c.online === null ? "gray" : c.online ? "green" : "red"}`} /></>}
+          sub={c.online === null ? "No server data" : c.lastSeenTs ? `Last contact ${fmtHMS(c.lastSeenTs)}` : "No contact yet"} />
+        <Kpi icon={AlertTriangle} tone="orange" label="Warning Threshold" value={c.thresholdsKnown ? <>{c.warn} cm</> : <>—</>} />
+        <Kpi icon={AlertTriangle} tone="red" label="Critical Threshold" value={c.thresholdsKnown ? <>{c.crit} cm</> : <>—</>} />
       </div>
       <div className="grid-dash">
         <Card title="Water Level History" icon={TrendingUp} action={<Select label="" ariaLabel="Time range" value={range} onChange={setRange} options={RANGES} />}>

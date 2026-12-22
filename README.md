@@ -25,7 +25,7 @@ A laboratory-scale prototype in which a water-level sensor (ESP32, or a reproduc
 | --- | --- |
 | Analysis and design documents (`docs/`) | Done for Pre-Defense 1 |
 | Architecture diagrams with editable sources (`docs/diagrams/`) | Done |
-| Frontend prototype (`frontend/`) | Five views on **mock data**; not connected to the API |
+| Frontend (`frontend/`) | Five views; demo data by default, live mode against API contract v1.1 with `last_valid_at` (DIP-26); verified against a mock API only |
 | Go API, PostgreSQL migrations, simulator, ESP32 firmware | Planned (DIP-16…21) |
 | Hardware calibration, field tests | Not started; physical pump control is out of scope (simulated only) |
 
@@ -60,7 +60,8 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 ```bash
 cd frontend
 npm install
-npm run dev        # http://localhost:5173, mock data
+npm run dev        # http://localhost:5173, mock data unless VITE_API_BASE_URL is set
+npm test           # contract and freshness unit tests
 ```
 
 Setup, run and test instructions for the backend, simulator and firmware will be added when the code is available.

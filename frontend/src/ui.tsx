@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Home } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Home, Info } from "lucide-react";
 import { fmtHM, fmtTopDate } from "./format";
 
 export function Card({ title, icon: Icon, action, children, className = "" }: { title?: string; icon?: typeof Home; action?: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -46,3 +46,4 @@ export function Pager({ pg, pages, setPg, total }: { pg: number; pages: number; 
     </div>
   );
 }
+export const Notice = ({ children }: { children: React.ReactNode }) => <div className="notice" role="status"><Info size={16} /> {children}</div>;
