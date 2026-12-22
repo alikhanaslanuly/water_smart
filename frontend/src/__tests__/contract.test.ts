@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseEvents, parseMeasurements, parseStatus } from "../services/api";
+import { parseDevices, parseEvents, parseMeasurements, parseStatus } from "../services/api";
 
 const okStatus = {
   device_id: "esp32-001",
@@ -11,24 +11,36 @@ const okStatus = {
   online: true,
   last_seen_at: "2026-10-22T10:00:01Z",
   thresholds: { warning_cm: 15, critical_cm: 20 },
-  trend: { rate_cm_per_min: 0, eta_to_critical_sec: null }
+  trend: { rate_cm_per_min: 0, eta_to_critical_sec: null, unavailable_reason: "Water level is not rising" },
+  pump: { mode: "simulated", state: "OFF", reason: "Water level is within normal range" }
 };
 
 describe("parseStatus (VT-06)", () => {
-  it("accepts the documented v1.1 sample and keeps last_valid_at", () => {
+  it("accepts the documented v1.1 sample with pump and trend reason", () => {
     const s = parseStatus(okStatus);
     expect(s.level_cm).toBe(12.4);
     expect(s.last_valid_at).toBe("2026-10-22T10:00:00Z");
     expect(s.last_seen_at).toBe("2026-10-22T10:00:01Z");
     expect(s.latest_sensor_ok).toBe(true);
     expect(s.thresholds).toEqual({ warning_cm: 15, critical_cm: 20 });
+    expect(s.trend?.unavailable_reason).toBe("Water level is not rising");
+    expect(s.pump).toEqual({ mode: "simulated", state: "OFF", reason: "Water level is within normal range" });
   });
 
-  it("maps NO_DATA to UNKNOWN and never turns a missing level into zero", () => {
-    const s = parseStatus({ ...okStatus, state: "NO_DATA", level_cm: null, last_valid_at: null, valid_reading_age_sec: null, latest_sensor_ok: false });
-    expect(s.state).toBe("UNKNOWN");
+  it("preserves NO_DATA as NO_DATA and never turns a missing level into zero", () => {
+    const s = parseStatus({
+      ...okStatus,
+      state: "NO_DATA",
+      level_cm: null,
+      last_valid_at: null,
+      valid_reading_age_sec: null,
+      latest_sensor_ok: false,
+      pump: { mode: "simulated", state: "INHIBITED", reason: "No valid reading" }
+    });
+    expect(s.state).toBe("NO_DATA");
     expect(s.level_cm).toBeNull();
     expect(s.last_valid_at).toBeNull();
+    expect(s.pump?.state).toBe("INHIBITED");
   });
 
   it("accepts a sensor fault that keeps the last valid level", () => {
@@ -57,7 +69,9 @@ describe("parseStatus (VT-06)", () => {
     ["bad last_seen_at", { ...okStatus, last_seen_at: 5 }],
     ["negative age", { ...okStatus, valid_reading_age_sec: -1 }],
     ["missing thresholds", { ...okStatus, thresholds: undefined }],
-    ["reversed thresholds", { ...okStatus, thresholds: { warning_cm: 20, critical_cm: 15 } }]
+    ["reversed thresholds", { ...okStatus, thresholds: { warning_cm: 20, critical_cm: 15 } }],
+    ["physical pump mode", { ...okStatus, pump: { mode: "physical", state: "ON", reason: "x" } }],
+    ["invalid pump state", { ...okStatus, pump: { mode: "simulated", state: "AUTO", reason: "x" } }]
   ])("rejects %s", (_name, payload) => {
     expect(() => parseStatus(payload)).toThrow();
   });
@@ -75,7 +89,7 @@ describe("parseMeasurements", () => {
     }, 15, 20);
     expect(rows.map(r => r.id)).toEqual([1, 2, 3]);
     expect(rows[1].level).toBeNull();
-    expect(rows[1].state).toBe("UNKNOWN");
+    expect(rows[1].state).toBe("NO_DATA");
     expect(rows[1].sensorOk).toBe(false);
     expect(rows[0].state).toBe("NORMAL");
     expect(rows[2].state).toBe("CRITICAL");
@@ -115,5 +129,16 @@ describe("parseEvents", () => {
     const [row] = parseEvents({ items: [{ id: 1, type: "SOMETHING_NEW", occurred_at: "2026-10-22T10:00:00Z" }] });
     expect(row.type).toBe("System");
     expect(row.description).toContain("SOMETHING_NEW");
+  });
+});
+
+describe("parseDevices", () => {
+  it("parses /api/v1/devices items", () => {
+    const list = parseDevices({ items: [{ id: "esp32-001", name: "Main Vessel" }, { id: "esp32-002", name: "Backup" }] });
+    expect(list).toEqual([{ id: "esp32-001", name: "Main Vessel" }, { id: "esp32-002", name: "Backup" }]);
+  });
+
+  it("rejects malformed device lists", () => {
+    expect(() => parseDevices({ items: [{ name: "No id" }] })).toThrow();
   });
 });

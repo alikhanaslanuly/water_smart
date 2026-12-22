@@ -34,15 +34,16 @@ const LEVEL_TEXT: Record<DrainState, [string, string, string]> = {
   NORMAL: ["LIVE TELEMETRY", "NORMAL", "Water level is within the normal range."],
   WARNING: ["THRESHOLD ADVISORY", "WARNING", "Water level is approaching the critical threshold."],
   CRITICAL: ["ACTION REQUIRED", "CRITICAL", "Water level has exceeded the critical threshold."],
-  UNKNOWN: ["TELEMETRY ADVISORY", "UNKNOWN", "Sensor reading is invalid or unavailable."]
+  NO_DATA: ["TELEMETRY ADVISORY", "NO DATA", "No trustworthy current water-level reading is available."]
 };
 
 export function Banner({ state, condition, level, lastValidTs, validAgeSec, apiNote }: BannerProps) {
   if (condition === "current") {
     const [tag, title, body] = LEVEL_TEXT[state];
     const Icon = state === "NORMAL" ? CheckCircle2 : state === "CRITICAL" ? AlertOctagon : AlertTriangle;
+    const cls = state === "NO_DATA" ? "unknown" : state.toLowerCase();
     return (
-      <div className={`banner ${state.toLowerCase()}`} role={state === "CRITICAL" ? "alert" : "status"}>
+      <div className={`banner ${cls}`} role={state === "CRITICAL" ? "alert" : "status"}>
         <span className="banner-ico" aria-hidden="true">
           <Icon size={22} />
         </span>

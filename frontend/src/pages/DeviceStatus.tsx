@@ -3,7 +3,6 @@ import {
   BarChart3, CalendarDays, Check, Clock3, Copy, Cpu, Heart, Info, MapPin, TrendingUp, Wifi
 } from "lucide-react";
 import type { ConnEvent, Ctx } from "../types/telemetry";
-import { deviceId } from "../services/api";
 import { Banner, StatusBadge } from "../components/StatusBadge";
 import { RingGauge } from "../components/MicroViz";
 import { Card, Kpi, Select, Title } from "../ui";
@@ -17,7 +16,8 @@ export default function DevicePage(c: Ctx) {
   const onlineDot = c.online === null ? "gray" : c.online ? "green pulse" : "red";
   const apiLabel = c.condition === "backend_down" ? "Unavailable" : c.condition === "connecting" ? "Connecting" : "Reachable";
   const apiDetail = c.condition === "backend_down" ? (c.apiNote ?? "No valid response") : c.condition === "connecting" ? "Waiting for response" : "HTTP 200 OK";
-  const copy = () => { navigator.clipboard?.writeText(deviceId).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1200); };
+  const copy = () => { navigator.clipboard?.writeText(c.deviceId).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 1200); };
+  const activeMeta = c.devices.find(d => d.id === c.deviceId);
   const lastSeq = (() => {
     for (let i = c.measurements.length - 1; i >= 0; i--) {
       if (c.measurements[i].seq !== null) return c.measurements[i].seq;
@@ -27,16 +27,16 @@ export default function DevicePage(c: Ctx) {
 
   return (
     <>
-      <Title eyebrow="Hardware Diagnostics" right={<Select label="" ariaLabel="Device" value={deviceId} onChange={() => {}} options={[deviceId]} />}>Device Status</Title>
+      <Title eyebrow="Hardware Diagnostics" right={<Select label="" ariaLabel="Device" value={c.deviceId} onChange={c.setDeviceId} options={c.devices.map(d => d.id)} />}>Device Status</Title>
       {c.isLive && c.condition !== "current" && <Banner state={c.state} condition={c.condition} level={c.level} lastValidTs={c.lastValidTs} validAgeSec={c.validAgeSec} apiNote={c.apiNote} />}
       <Card className="hero">
         <div className="hero-i" aria-hidden="true"><Cpu size={34} /></div>
         <div className="hero-m">
-          <h2>{deviceId}</h2>
-          <span>Drainage monitoring device</span>
+          <h2>{c.deviceId}</h2>
+          <span>{activeMeta?.name ?? "Drainage monitoring device"}</span>
           <StatusBadge kind={onlineKind}>{onlineLabel}</StatusBadge>
         </div>
-        <div className="hero-s"><MapPin size={18} aria-hidden="true" /><div><span className="muted">Installation Location</span><b>Laboratory Test Vessel<br />Site A (25 cm)</b></div></div>
+        <div className="hero-s"><MapPin size={18} aria-hidden="true" /><div><span className="muted">Installation Location</span><b>{activeMeta?.location ?? "Laboratory Test Vessel - Site A (25 cm)"}</b></div></div>
         <div className="hero-s"><CalendarDays size={18} aria-hidden="true" /><div><span className="muted">Last Seen</span><b className="big">{c.lastSeenTs ? <>{fmtDate(c.lastSeenTs)}<br />{fmtHMS(c.lastSeenTs)}</> : "No data"}</b></div></div>
       </Card>
       <div className="kpis five">
@@ -54,7 +54,7 @@ export default function DevicePage(c: Ctx) {
         </Card>
         <Card title="Device Information" icon={Info}>
           <dl className="info">
-            <dt>Device ID</dt><dd>{deviceId} <button className="icon-btn sm" onClick={copy} aria-label="Copy device ID">{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}</button></dd>
+            <dt>Device ID</dt><dd>{c.deviceId} <button className="icon-btn sm" onClick={copy} aria-label="Copy device ID">{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}</button></dd>
             <dt>Firmware Version</dt><dd>No data</dd>
             <dt>Last Sequence</dt><dd>{lastSeq !== null ? lastSeq.toLocaleString("en-US") : "No data"}</dd>
             <dt>Last Valid Reading</dt><dd>{c.lastValidTs ? fmtFull(c.lastValidTs) : "No data"}</dd>

@@ -12,7 +12,7 @@ function rng(seed: number) {
 }
 
 export const stateFor = (level: number | null, warn: number, crit: number) =>
-  level === null ? "UNKNOWN" : level >= crit ? "CRITICAL" : level >= warn ? "WARNING" : "NORMAL";
+  level === null ? "NO_DATA" : level >= crit ? "CRITICAL" : level >= warn ? "WARNING" : "NORMAL";
 
 export function makeMeasurements(now = Date.now()): Measurement[] {
   const r = rng(7);

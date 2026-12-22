@@ -54,7 +54,7 @@ describe("assess (VT-08)", () => {
   });
 
   it("reports no_data for NO_DATA state", () => {
-    const a = run({ ...base, state: "UNKNOWN", level_cm: null, last_valid_at: null, valid_reading_age_sec: null, latest_sensor_ok: false });
+    const a = run({ ...base, state: "NO_DATA", level_cm: null, last_valid_at: null, valid_reading_age_sec: null, latest_sensor_ok: false });
     expect(a.condition).toBe("no_data");
     expect(a.validAgeSec).toBeNull();
   });

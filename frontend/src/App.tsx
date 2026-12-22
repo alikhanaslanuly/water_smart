@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, Bell, Cpu, History, Home, Moon, Settings, Sun } from "lucide-react";
-import { apiConfigured, isDemoEnabled, putThresholds } from "./services/api";
+import { apiConfigured, deviceId as defaultDeviceId, isDemoEnabled, putThresholds } from "./services/api";
 import { useLiveData } from "./useLiveData";
 import { useTheme } from "./theme";
 import { assess, OFFLINE_TIMEOUT_SEC } from "./status";
 import type { Assessment } from "./status";
-import type { ConfigChange, ConnEvent, Ctx, DrainEvent, DrainState, Measurement, Page, Thresholds } from "./types/telemetry";
+import type { ConfigChange, ConnEvent, Ctx, DeviceItem, DrainEvent, DrainState, Measurement, Page, PumpStatus, Thresholds } from "./types/telemetry";
 import { CRIT_DEFAULT, WARN_DEFAULT, makeConnEvents, makeEvents, makeMeasurements, stateFor } from "./data";
 import { r1 } from "./format";
 import Dashboard from "./pages/Dashboard";
@@ -22,7 +22,7 @@ const NAV: { label: Page; icon: typeof Home }[] = [
   { label: "Device Status", icon: Cpu },
   { label: "Threshold Settings", icon: Settings }
 ];
-const DEFAULTS: Thresholds = { warning: WARN_DEFAULT, critical: CRIT_DEFAULT, offlineTimeout: 15, trendEnabled: true };
+const DEFAULTS: Thresholds = { warning: WARN_DEFAULT, critical: CRIT_DEFAULT, offlineTimeout: 15, trendEnabled: false };
 
 function BrandEmblem() {
   return (
@@ -56,6 +56,7 @@ export default function App() {
   const demoActive = isDemoEnabled();
   const { theme, toggleTheme } = useTheme();
   const [page, setPage] = useState<Page>("Dashboard");
+  const [activeDeviceId, setActiveDeviceId] = useState<string>(defaultDeviceId);
   const [now, setNow] = useState(new Date());
   const [seed] = useState(() => Date.now());
   const [demoMeasurements, setDemoMeasurements] = useState<Measurement[]>(() => (demoActive ? makeMeasurements(seed) : []));
@@ -67,7 +68,7 @@ export default function App() {
     { id: 2, timestamp: new Date(seed - 2 * 60000).toISOString(), parameter: "Critical Threshold", oldValue: "18 cm", newValue: "20 cm", by: "User" },
     { id: 3, timestamp: new Date(seed - 2 * 86400000).toISOString(), parameter: "Offline Timeout", oldValue: "10 s", newValue: "15 s", by: "User" }
   ] : []);
-  const live = useLiveData(apiConfigured);
+  const live = useLiveData(apiConfigured, activeDeviceId);
 
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t); }, []);
   useEffect(() => { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }, [page]);
@@ -78,9 +79,15 @@ export default function App() {
   };
 
   const saveLiveThresholds = async (warning: number, critical: number, adminKey: string) => {
-    await putThresholds(warning, critical, adminKey);
+    await putThresholds(warning, critical, adminKey, activeDeviceId);
     await live.refresh();
   };
+
+  const devices: DeviceItem[] = demoActive
+    ? [{ id: defaultDeviceId, name: "Main Vessel Sensor", location: "Laboratory Test Vessel - Site A (25 cm)" }]
+    : live.devices.length
+      ? live.devices
+      : [{ id: activeDeviceId, name: activeDeviceId }];
 
   const measurements = demoActive ? demoMeasurements : live.measurements;
   const events = demoActive ? demoEvents : live.events;
@@ -111,7 +118,7 @@ export default function App() {
   const crit = saved.critical;
 
   const level = demoActive ? (demoValid?.level ?? null) : (status?.level_cm ?? null);
-  const state: DrainState = demoActive ? (stateFor(level, warn, crit) as DrainState) : (status?.state ?? "UNKNOWN");
+  const state: DrainState = demoActive ? (stateFor(level, warn, crit) as DrainState) : (status?.state ?? "NO_DATA");
   const online = demoActive ? true : (contactKnown && status ? status.online : null);
   const sensorOk = demoActive ? (demoLatest?.sensorOk ?? null) : (contactKnown && status ? status.latest_sensor_ok : null);
   const lastValidTs = demoActive ? (demoValid?.timestamp ?? null) : (status?.last_valid_at ?? null);
@@ -127,14 +134,68 @@ export default function App() {
     ? Math.round(status.trend.eta_to_critical_sec / 60)
     : null;
 
+  const etaReason = demoActive
+    ? "Forecast is computed by the backend server only (disabled in demo mode)."
+    : condition === "backend_down"
+      ? "Backend unavailable — cannot retrieve trend forecast."
+      : condition === "connecting"
+        ? "Waiting for server response."
+        : status?.trend?.unavailable_reason ?? (eta === null ? "Insufficient valid rising data." : null);
+
+  const pump: PumpStatus | null = demoActive
+    ? {
+        mode: "simulated",
+        state: state === "CRITICAL" ? "ON" : state === "NO_DATA" ? "INHIBITED" : "OFF",
+        reason: state === "CRITICAL"
+          ? "Critical water level reached (demo simulation)"
+          : state === "WARNING"
+            ? "Warning zone: holding previous state (OFF)"
+            : "Water level is within normal range (demo simulation)"
+      }
+    : condition === "backend_down" || condition === "connecting"
+      ? null
+      : status?.pump ?? null;
+
   const modeLabel = demoActive ? "Demo / Mock Data" : condition === "backend_down" ? "Server unavailable" : "Live";
   const hasActiveAlert = events.some(e => e.severity === "CRITICAL" || e.severity === "WARNING");
 
   const ctx: Ctx = {
-    level, warn, crit, state, condition, isCurrent, online, sensorOk, lastTs, lastValidTs, lastSeenTs, validAgeSec, delta, eta,
-    measurements, events, connEvents, now, saved, setSaved: setSavedDemo, changes, setChanges, refresh,
-    isLive: !demoActive, thresholdsKnown, setPage, apiNote, historyNote: demoActive ? null : live.historyError, eventsNote: demoActive ? null : live.eventsError,
-    saveLiveThresholds, theme
+    deviceId: activeDeviceId,
+    devices,
+    setDeviceId: setActiveDeviceId,
+    level,
+    warn,
+    crit,
+    state,
+    condition,
+    isCurrent,
+    online,
+    sensorOk,
+    lastTs,
+    lastValidTs,
+    lastSeenTs,
+    validAgeSec,
+    delta,
+    eta,
+    etaReason,
+    pump,
+    measurements,
+    events,
+    connEvents,
+    now,
+    saved,
+    setSaved: setSavedDemo,
+    changes,
+    setChanges,
+    refresh,
+    isLive: !demoActive,
+    thresholdsKnown,
+    setPage,
+    apiNote,
+    historyNote: demoActive ? null : live.historyError,
+    eventsNote: demoActive ? null : live.eventsError,
+    saveLiveThresholds,
+    theme
   };
 
   if (baselineVariant) {
@@ -224,7 +285,7 @@ export default function App() {
         {page === "History" && <HistoryPage {...ctx} />}
         {page === "Events" && <EventsPage {...ctx} />}
         {page === "Device Status" && <DevicePage {...ctx} />}
-        {page === "Threshold Settings" && <SettingsPage key={String(thresholdsKnown)} {...ctx} />}
+        {page === "Threshold Settings" && <SettingsPage key={`${activeDeviceId}-${String(thresholdsKnown)}`} {...ctx} />}
       </main>
     </div>
   );
