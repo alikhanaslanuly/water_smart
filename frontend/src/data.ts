@@ -1,9 +1,9 @@
 import type { ConnEvent, DrainEvent, Measurement } from "./types/telemetry";
 
-export const WARN_DEFAULT = 60;
-export const CRIT_DEFAULT = 75;
+export const WARN_DEFAULT = 15;
+export const CRIT_DEFAULT = 20;
+export const TANK_MAX_CM = 25;
 
-// deterministic pseudo-random so demo data is stable between renders
 function rng(seed: number) {
   return () => {
     seed = (seed * 1664525 + 1013904223) % 4294967296;
@@ -14,24 +14,29 @@ function rng(seed: number) {
 export const stateFor = (level: number | null, warn: number, crit: number) =>
   level === null ? "UNKNOWN" : level >= crit ? "CRITICAL" : level >= warn ? "WARNING" : "NORMAL";
 
-/** 73 readings, one every 5 min over 6 h, ending ~12 s ago (demo only). */
 export function makeMeasurements(now = Date.now()): Measurement[] {
   const r = rng(7);
   const n = 73;
-  let level = 24;
+  let level = 6.2;
   const out: Measurement[] = [];
+  const gapIndices = new Set([20, 21, 22]);
+  const invalidIndices = new Set([34, 54]);
+  const tail = [13.4, 14.1, 14.8, 15.6, 16.4];
+
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);
-    const target = 24 + 28 * Math.pow(t, 1.05) + Math.sin(t * 9) * 3 * (1 - t * 0.6);
-    level += (target - level) * 0.55 + (r() - 0.5) * 1.2;
-    const tail = [50.2, 52.4, 54.8, 58, 62];
-    const lv = i >= n - 5 ? tail[i - (n - 5)] : Math.round(level * 10) / 10;
+    const target = 6.2 + 7.2 * Math.pow(t, 1.08) + Math.sin(t * 8) * 0.85 * (1 - t * 0.5);
+    level += (target - level) * 0.55 + (r() - 0.5) * 0.35;
+    if (gapIndices.has(i)) continue;
+    const sensorOk = !invalidIndices.has(i);
+    const computed = i >= n - 5 ? tail[i - (n - 5)] : Math.min(TANK_MAX_CM, Math.max(0, Math.round(level * 10) / 10));
+    const lv = sensorOk ? computed : null;
     out.push({
-      id: i + 1,
-      timestamp: new Date(now - 12000 - (n - 1 - i) * 5 * 60000).toISOString(),
+      id: out.length + 1,
+      timestamp: new Date(now - 10000 - (n - 1 - i) * 5 * 60000).toISOString(),
       level: lv,
       state: stateFor(lv, WARN_DEFAULT, CRIT_DEFAULT),
-      sensorOk: !(i === 31 || i === 52),
+      sensorOk,
       seq: 951 + i
     });
   }
@@ -42,48 +47,35 @@ const ago = (min: number, now: number) => new Date(now - min * 60000).toISOStrin
 
 export function makeEvents(now = Date.now()): DrainEvent[] {
   const base: [number, DrainEvent["severity"], string, string, string][] = [
-    [4, "WARNING", "Threshold", "SD-001", "Water level is approaching warning threshold (58 cm)"],
-    [19, "INFO", "Threshold", "SD-001", "Water level returned to normal (52 cm)"],
-    [36, "CRITICAL", "Threshold", "SD-003", "Water level exceeded critical threshold (75 cm)"],
-    [51, "INFO", "Connectivity", "SD-002", "Device came back online"],
-    [66, "WARNING", "Threshold", "SD-002", "Water level is approaching warning threshold (60 cm)"],
-    [80, "INFO", "Data Quality", "SD-001", "Malformed data packet rejected"],
-    [104, "CRITICAL", "Device Health", "SD-004", "Sensor health check failed"],
-    [131, "INFO", "Connectivity", "SD-003", "Device went offline"],
-    [166, "WARNING", "Threshold", "SD-001", "Water level is approaching warning threshold (48 cm)"],
-    [214, "INFO", "System", "System", "Scheduled data backup completed"],
-    [250, "INFO", "Threshold", "SD-001", "Water level returned to normal (44 cm)"],
-    [281, "WARNING", "Threshold", "SD-003", "Water level is approaching warning threshold (61 cm)"],
-    [318, "INFO", "Connectivity", "SD-004", "Device came back online"],
-    [362, "INFO", "Connectivity", "SD-004", "Device went offline"],
-    [401, "CRITICAL", "Threshold", "SD-002", "Water level exceeded critical threshold (76 cm)"],
-    [455, "WARNING", "Threshold", "SD-001", "Water level is approaching warning threshold (55 cm)"],
-    [512, "INFO", "Connectivity", "SD-001", "Device came back online"],
-    [560, "INFO", "Threshold", "SD-002", "Water level returned to normal (50 cm)"],
-    [640, "WARNING", "Threshold", "SD-003", "Water level is approaching warning threshold (62 cm)"],
-    [721, "CRITICAL", "Device Health", "SD-002", "Battery voltage below limit"],
-    [803, "INFO", "Connectivity", "SD-003", "Device went offline"],
-    [902, "WARNING", "Threshold", "SD-004", "Water level is approaching warning threshold (59 cm)"],
-    [1010, "INFO", "Connectivity", "SD-002", "Device reconnected"],
-    [1190, "CRITICAL", "Threshold", "SD-003", "Water level exceeded critical threshold (77 cm)"]
+    [4, "WARNING", "Threshold", "esp32-001", "Water level reached warning threshold (15.6 cm)"],
+    [19, "INFO", "Threshold", "esp32-001", "Water level returned to normal (13.2 cm)"],
+    [36, "CRITICAL", "Threshold", "esp32-001", "Water level exceeded critical threshold (20.4 cm)"],
+    [51, "INFO", "Connectivity", "esp32-001", "Device came back online"],
+    [66, "WARNING", "Threshold", "esp32-001", "Water level reached warning threshold (15.2 cm)"],
+    [80, "INFO", "Data Quality", "esp32-001", "Invalid sensor reading excluded from state"],
+    [104, "CRITICAL", "Device Health", "esp32-001", "Sensor health check failed"],
+    [131, "WARNING", "Connectivity", "esp32-001", "Device went offline (15 s timeout)"],
+    [166, "WARNING", "Threshold", "esp32-001", "Water level approached warning threshold (15.0 cm)"],
+    [214, "INFO", "System", "System", "Demo session initialized"],
+    [250, "INFO", "Threshold", "esp32-001", "Water level returned to normal (11.8 cm)"],
+    [281, "WARNING", "Threshold", "esp32-001", "Water level reached warning threshold (15.9 cm)"],
+    [318, "INFO", "Connectivity", "esp32-001", "Device came back online"],
+    [362, "WARNING", "Connectivity", "esp32-001", "Device went offline (15 s timeout)"],
+    [401, "CRITICAL", "Threshold", "esp32-001", "Water level exceeded critical threshold (21.1 cm)"]
   ];
   return base.map(([m, severity, type, device, description], i) => ({
-    id: i + 1, timestamp: ago(m, now), severity, type, device, description
+    id: i + 1,
+    timestamp: ago(m, now),
+    severity,
+    type,
+    device,
+    description
   }));
 }
 
 export const makeConnEvents = (now = Date.now()): ConnEvent[] => [
-  { id: 1, timestamp: ago(20, now), online: true, details: "Device reconnected" },
-  { id: 2, timestamp: ago(20.2, now), online: false, details: "No data received (timeout)" },
-  { id: 3, timestamp: ago(209, now), online: true, details: "Device reconnected" },
-  { id: 4, timestamp: ago(209.3, now), online: false, details: "No data received (timeout)" }
+  { id: 1, timestamp: ago(51, now), online: true, details: "Device came back online" },
+  { id: 2, timestamp: ago(131, now), online: false, details: "No packet received within 15 s timeout" },
+  { id: 3, timestamp: ago(318, now), online: true, details: "Device came back online" },
+  { id: 4, timestamp: ago(362, now), online: false, details: "No packet received within 15 s timeout" }
 ];
-
-export const makeDelivery = (measurements: Measurement[]) => {
-  const r = rng(21);
-  return measurements.map((m, i) => ({
-    timestamp: m.timestamp,
-    rate: Math.round((98.5 + (r() - 0.5) * 2 - (i === 34 ? 3 : 0)) * 10) / 10,
-    online: !(i === 42 || i === 66)
-  }));
-};

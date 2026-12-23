@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, ChevronRight, FileText, Info, PieChart, Search } from "lucide-react";
 import type { Ctx, DrainEvent } from "../types/telemetry";
 import { StatusBadge } from "../components/StatusBadge";
+import { CapsuleMeter } from "../components/MicroViz";
 import { Card, DateStamp, Kpi, Notice, Pager, Select, Title } from "../ui";
 import { fmtFull, fmtShortDT } from "../format";
 
@@ -24,7 +25,7 @@ export default function EventsPage(c: Ctx) {
   const alerts = all.filter(e => e.severity !== "INFO").slice(0, 2);
   return (
     <>
-      <Title right={<DateStamp now={c.now} />}>Events</Title>
+      <Title eyebrow="Alert & Event Stream" right={<DateStamp now={c.now} />}>Events</Title>
       {c.eventsNote && <Notice>Events unavailable ({c.eventsNote.replace(/\.$/, "")}). Data shown may be out of date.</Notice>}
       <div className="kpis four">
         <Kpi icon={FileText} label="Total Events" value={total} sub="Last 24 hours" />
@@ -37,15 +38,21 @@ export default function EventsPage(c: Ctx) {
         <Select label="Severity" value={sev} onChange={v => { setSev(v); setPg(0); }} options={["All Severities", "Info", "Warning", "Critical"]} />
         <Select label="Event Type" value={type} onChange={v => { setType(v); setPg(0); }} options={["All Types", ...types]} />
         <label className="field grow"><span className="field-l">Search Events</span>
-          <span className="sel search"><Search size={16} /><input placeholder="Search by device, message..." value={q} onChange={e => { setQ(e.target.value); setPg(0); }} /></span></label>
+          <span className="sel search"><Search size={15} aria-hidden="true" /><input placeholder="Search by device, message..." value={q} onChange={e => { setQ(e.target.value); setPg(0); }} /></span></label>
       </div></Card>
       <div className="grid-ev">
-        <Card title="Event Log" icon={FileText} action={<span className="muted">Showing {rows.length} events</span>} className="tbl">
+        <Card title="Event Log" icon={FileText} action={<span className="muted mono">Showing {rows.length} events</span>} className="tbl">
           <div className="scroll"><table>
             <caption className="sr-only">Event log</caption>
             <thead><tr><th scope="col">Time</th><th scope="col">Severity</th><th scope="col">Event Type</th><th scope="col">Device</th><th scope="col">Description</th></tr></thead>
             <tbody>{page.map(e => (
-              <tr key={e.id}><td className="nw">{fmtFull(e.timestamp)}</td><td><StatusBadge kind={e.severity.toLowerCase()}>{e.severity}</StatusBadge></td><td>{e.type}</td><td>{e.device}</td><td>{e.description}</td></tr>))}
+              <tr key={e.id}>
+                <td className="nw">{fmtFull(e.timestamp)}</td>
+                <td><StatusBadge kind={e.severity.toLowerCase()}>{e.severity}</StatusBadge></td>
+                <td>{e.type}</td>
+                <td className="mono">{e.device}</td>
+                <td>{e.description}</td>
+              </tr>))}
               {!page.length && <tr><td colSpan={5} className="empty">No events match the selected filters.</td></tr>}
             </tbody></table></div>
           <Pager pg={pg} pages={pages} setPg={setPg} total={rows.length} />
@@ -54,14 +61,34 @@ export default function EventsPage(c: Ctx) {
           <Card title="Active Alerts" icon={AlertTriangle} action={<button className="link" onClick={() => { setSev("All Severities"); setPg(0); }}>View All</button>}>
             {!alerts.length && <p className="muted">No active alerts.</p>}
             {alerts.map(a => (
-              <div className="alert-card" key={a.id}>
-                <div><StatusBadge kind={a.severity.toLowerCase()}>{a.severity}</StatusBadge><b>{a.device}</b><span className="muted">{fmtShortDT(a.timestamp)}</span><p>{a.description}</p></div>
-                <ChevronRight size={18} className="muted" />
+              <div className={`alert-card ${a.severity.toLowerCase()}`} key={a.id}>
+                <div>
+                  <div className="alert-card-head">
+                    <StatusBadge kind={a.severity.toLowerCase()}>{a.severity}</StatusBadge>
+                    <b>{a.device}</b>
+                  </div>
+                  <span className="muted">{fmtShortDT(a.timestamp)}</span>
+                  <p>{a.description}</p>
+                </div>
+                <ChevronRight size={17} className="muted" aria-hidden="true" />
               </div>))}
           </Card>
           <Card title="Event Type Breakdown" icon={PieChart}>
-            {types.map(t => { const n = count(e => e.type === t); const p = share(n); return (
-              <div className="bd" key={t}><span>{t} Events</span><b>{n}</b><span className="bar"><i style={{ width: `${p}%` }} /></span><span className="muted">{p.toFixed(1)}%</span></div>); })}
+            <div className="bd-list">
+              {types.map(t => {
+                const n = count(e => e.type === t);
+                const p = share(n);
+                return (
+                  <div className="bd" key={t}>
+                    <div className="bd-row">
+                      <span className="bd-label">{t} Events</span>
+                      <span className="bd-val"><b>{n}</b>{p.toFixed(1)}%</span>
+                    </div>
+                    <CapsuleMeter percent={p} segments={18} />
+                  </div>
+                );
+              })}
+            </div>
           </Card>
         </div>
       </div>

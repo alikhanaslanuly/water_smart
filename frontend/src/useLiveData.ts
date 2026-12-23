@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchLiveEvents, fetchLiveMeasurements, fetchLiveStatus } from "./services/api";
 import type { DrainEvent, Measurement, StatusResponse } from "./types/telemetry";
 
-const STATUS_INTERVAL_MS = 5000;
-const DETAIL_INTERVAL_MS = 15000;
+const STATUS_INTERVAL_MS = 2000;
+const DETAIL_INTERVAL_MS = 10000;
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : "Backend unreachable");
 
