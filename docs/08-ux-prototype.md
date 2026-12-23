@@ -78,4 +78,4 @@ Two cases missing from optimistic dashboard screenshots; they are fixtures for t
 
 - VT-06, VT-07: state/value agreement, gap and empty-state rendering.
 - VT-17: keyboard traversal, contrast (WCAG 2.2 AA), viewports 360 px and 1366 px.
-- Task-based usability session with 3–5 intended users or representatives (H-02, DIP-27).
+- Task-based usability session with 5–8 intended users or representatives (H-02, DIP-27); plan and instruments in [11](11-usability-study.md).
