@@ -1,0 +1,656 @@
+openapi: 3.1.0
+info:
+  title: Smart Drainage System API
+  version: 1.1.0
+  summary: Contract v1.1 with decisions D-01 to D-16
+  description: |
+    Path of the data: ESP32 or simulator -> this API -> PostgreSQL -> dashboard.
+
+    A reading has three independent meanings, and the API reports them separately:
+    contact with the device (`online`, `last_seen_at`), validity of the level
+    (`latest_sensor_ok`, `last_valid_at`) and the water state (`state`).
+
+    **Time (D-06).** All timestamps are RFC 3339 in UTC (`Z`). A device takes time from
+    NTP, or from `server_time` in `GET /health` if NTP is not reachable.
+
+    **recorded_at.** The single time used for ordering, history, freshness and trend:
+    `recorded_at = min(measured_at, received_at)`. A device clock that runs slightly
+    ahead therefore never creates a reading in the future.
+
+    **Keys (D-13).** `X-API-Key`. The device key is accepted only by
+    `POST /api/v1/measurements`, the admin key only by `PUT /api/v1/thresholds`.
+    Read endpoints need no key: the service is meant for a trusted local network only.
+
+    **Unknown fields** in request bodies are ignored, so a newer device can talk to an
+    older server. Clients must also ignore unknown response fields.
+  license:
+    name: Educational project, Astana IT University
+    identifier: LicenseRef-Educational
+servers:
+  - url: http://localhost:8080
+    description: Local laboratory demonstration
+tags:
+  - name: device
+    description: Used by the ESP32 firmware and the simulator
+  - name: dashboard
+    description: Used by the operator interface
+  - name: admin
+    description: Threshold configuration
+  - name: service
+    description: Deployment checks
+
+paths:
+  /health:
+    get:
+      tags: [service]
+      operationId: getHealth
+      summary: Health check and time source
+      description: Also the fallback time source for devices (D-06).
+      security: []
+      responses:
+        '200':
+          description: API and database are available.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example: { status: ok, server_time: '2026-12-24T10:00:01.250Z' }
+        '503':
+          description: The API runs but the database does not answer. `server_time` is still correct.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+              example: { status: unavailable, server_time: '2026-12-24T10:00:01.250Z' }
+
+  /api/v1/measurements:
+    post:
+      tags: [device]
+      operationId: submitMeasurement
+      summary: Submit one measurement
+      description: |
+        Measurement, device state and event are saved in one transaction.
+
+        - The first packet with a given `(device_id, session_id, seq)` returns 201. A repeat
+          returns 200 with the original `id` and `duplicate: true` (D-07). The stored record
+          is not changed, even if the repeated body differs.
+        - Every accepted packet, including invalid, late and duplicate ones, counts as
+          contact and updates `last_seen_at`.
+        - Only a valid packet that is not late changes the water state. A packet is late when
+          its `recorded_at` is earlier than that of the newest accepted packet (D-05).
+        - An unknown `device_id` is registered with the default thresholds of 15 and 20 cm.
+
+        Client rules (D-10, D-11): timeout 3 s; retry on network error, 429 and 5xx after
+        1 to 30 s with random jitter; on 400 log and skip the packet; on 401 stop and keep the
+        buffer. Send the buffer oldest first. The buffer holds 720 records; when it is full
+        the oldest one is dropped and counted.
+      security:
+        - DeviceKey: []
+      requestBody:
+        required: true
+        description: At most 16 KiB.
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeasurementInput' }
+            examples:
+              valid:
+                summary: Valid reading
+                value:
+                  device_id: esp32-001
+                  session_id: b7c1f3a2
+                  seq: 123
+                  water_level_cm: 12.4
+                  raw_level_cm: 12.7
+                  sensor_ok: true
+                  measured_at: '2026-12-24T10:00:00Z'
+              sensorFailure:
+                summary: Sensor failure, level omitted
+                value:
+                  device_id: esp32-001
+                  session_id: b7c1f3a2
+                  seq: 124
+                  sensor_ok: false
+                  measured_at: '2026-12-24T10:00:05Z'
+      responses:
+        '201':
+          description: New record stored.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeasurementAccepted' }
+              examples:
+                created:
+                  summary: New valid record
+                  value: { id: 1, duplicate: false, valid: true, state: NORMAL, received_at: '2026-12-24T10:00:01Z' }
+                sensorFailure:
+                  summary: sensor_ok false, stored as a diagnostic record, state unchanged
+                  value: { id: 2, duplicate: false, valid: false, state: NORMAL, received_at: '2026-12-24T10:00:06Z' }
+        '200':
+          description: This packet was already stored. Nothing was added.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeasurementAccepted' }
+              examples:
+                duplicate:
+                  summary: Repeated packet; received_at is the time of the first delivery
+                  value: { id: 1, duplicate: true, valid: true, state: NORMAL, received_at: '2026-12-24T10:00:01Z' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    get:
+      tags: [dashboard]
+      operationId: listMeasurements
+      summary: Measurement history
+      description: |
+        Returns the newest `limit` records of the requested period in ascending order of
+        `recorded_at`. Invalid records are included with `valid: false` and `level_cm: null`,
+        so the chart can show a gap (D-14). At a 5 s interval 720 records are one hour.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+        - name: from
+          in: query
+          description: Start of the period, inclusive, compared with `recorded_at`.
+          schema: { type: string, format: date-time }
+        - name: to
+          in: query
+          description: End of the period, inclusive.
+          schema: { type: string, format: date-time }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 5000, default: 1000 }
+      responses:
+        '200':
+          description: History. `items` is empty when the period has no records.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MeasurementList' }
+              example:
+                items:
+                  - { id: 1, session_id: b7c1f3a2, seq: 123, level_cm: 12.4, raw_level_cm: 12.7, valid: true, measured_at: '2026-12-24T10:00:00Z', received_at: '2026-12-24T10:00:01Z', recorded_at: '2026-12-24T10:00:00Z' }
+                  - { id: 2, session_id: b7c1f3a2, seq: 124, level_cm: null, raw_level_cm: null, valid: false, measured_at: '2026-12-24T10:00:05Z', received_at: '2026-12-24T10:00:06Z', recorded_at: '2026-12-24T10:00:05Z' }
+                count: 2
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/v1/status:
+    get:
+      tags: [dashboard]
+      operationId: getStatus
+      summary: Current level, freshness, connectivity, forecast and simulated pump
+      description: |
+        All values are computed by the server at the moment of the request. The interface must
+        not derive the water state or the forecast itself.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Status of a known device, also when it has never reported.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Status' }
+              examples:
+                normal:
+                  summary: Fresh valid reading, no forecast because the level does not rise
+                  value:
+                    device_id: esp32-001
+                    state: NORMAL
+                    last_known_state: NORMAL
+                    level_cm: 12.4
+                    last_valid_at: '2026-12-24T10:00:00Z'
+                    valid_reading_age_sec: 1
+                    latest_sensor_ok: true
+                    online: true
+                    last_seen_at: '2026-12-24T10:00:01Z'
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: 0.1, eta_to_critical_sec: null, unavailable_reason: Water level is not rising steadily }
+                    pump: { mode: simulated, state: 'OFF', reason: Water level is in the normal range }
+                rising:
+                  summary: Forecast available
+                  value:
+                    device_id: esp32-001
+                    state: WARNING
+                    last_known_state: WARNING
+                    level_cm: 16.2
+                    last_valid_at: '2026-12-24T10:01:00Z'
+                    valid_reading_age_sec: 1
+                    latest_sensor_ok: true
+                    online: true
+                    last_seen_at: '2026-12-24T10:01:01Z'
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: 6.0, eta_to_critical_sec: 37, unavailable_reason: null }
+                    pump: { mode: simulated, state: 'OFF', reason: 'Warning zone: previous pump state is kept' }
+                critical:
+                  summary: Critical level, simulated pump is on
+                  value:
+                    device_id: esp32-001
+                    state: CRITICAL
+                    last_known_state: CRITICAL
+                    level_cm: 20.6
+                    last_valid_at: '2026-12-24T10:02:00Z'
+                    valid_reading_age_sec: 1
+                    latest_sensor_ok: true
+                    online: true
+                    last_seen_at: '2026-12-24T10:02:01Z'
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: 6.1, eta_to_critical_sec: null, unavailable_reason: Water level is already at or above the critical threshold }
+                    pump: { mode: simulated, state: 'ON', reason: Critical water level }
+                sensorFailure:
+                  summary: Device is online, sensor invalid for more than 15 s (D-08)
+                  value:
+                    device_id: esp32-001
+                    state: NO_DATA
+                    last_known_state: CRITICAL
+                    level_cm: 20.6
+                    last_valid_at: '2026-12-24T10:02:00Z'
+                    valid_reading_age_sec: 21
+                    latest_sensor_ok: false
+                    online: true
+                    last_seen_at: '2026-12-24T10:02:20Z'
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: null, eta_to_critical_sec: null, unavailable_reason: No valid reading in the last 15 s }
+                    pump: { mode: simulated, state: INHIBITED, reason: No valid reading in the last 15 s }
+                offline:
+                  summary: No packet for more than 15 s
+                  value:
+                    device_id: esp32-001
+                    state: NO_DATA
+                    last_known_state: CRITICAL
+                    level_cm: 20.6
+                    last_valid_at: '2026-12-24T10:02:00Z'
+                    valid_reading_age_sec: 45
+                    latest_sensor_ok: true
+                    online: false
+                    last_seen_at: '2026-12-24T10:02:01Z'
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: null, eta_to_critical_sec: null, unavailable_reason: Device is offline }
+                    pump: { mode: simulated, state: INHIBITED, reason: Device is offline }
+                neverReported:
+                  summary: Registered device without any packet
+                  value:
+                    device_id: esp32-001
+                    state: NO_DATA
+                    last_known_state: null
+                    level_cm: null
+                    last_valid_at: null
+                    valid_reading_age_sec: null
+                    latest_sensor_ok: false
+                    online: false
+                    last_seen_at: null
+                    thresholds: { warning_cm: 15, critical_cm: 20 }
+                    trend: { rate_cm_per_min: null, eta_to_critical_sec: null, unavailable_reason: Device is offline }
+                    pump: { mode: simulated, state: INHIBITED, reason: Device is offline }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/v1/events:
+    get:
+      tags: [dashboard]
+      operationId: listEvents
+      summary: State and connectivity events, newest first
+      description: |
+        One event per real transition. NO_DATA is not an event: it follows from the age of the
+        last valid reading. The first reading of a device creates an event only if it is
+        already WARNING or CRITICAL.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 200 }
+      responses:
+        '200':
+          description: Events ordered by `occurred_at` descending, then `id` descending.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventList' }
+              example:
+                items:
+                  - { id: 3, device_id: esp32-001, type: 'OFFLINE', from_state: null, to_state: null, level_cm: null, occurred_at: '2026-12-24T10:02:16Z' }
+                  - { id: 2, device_id: esp32-001, type: STATE_WARNING, from_state: NORMAL, to_state: WARNING, level_cm: 15.1, occurred_at: '2026-12-24T10:00:50Z' }
+                  - { id: 1, device_id: esp32-001, type: 'ONLINE', from_state: null, to_state: null, level_cm: null, occurred_at: '2026-12-24T10:00:01Z' }
+                count: 3
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/v1/thresholds:
+    get:
+      tags: [dashboard]
+      operationId: getThresholds
+      summary: Thresholds of one device
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      responses:
+        '200':
+          description: Saved thresholds.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Thresholds' }
+              example: { device_id: esp32-001, warning_cm: 15, critical_cm: 20, updated_at: '2026-12-24T09:00:00Z' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    put:
+      tags: [admin]
+      operationId: updateThresholds
+      summary: Change thresholds of one device
+      description: |
+        Requires `0 < warning_cm < critical_cm <= 400`. The new limits are applied from the next
+        valid reading, at most one reporting interval later. A rejected request changes nothing.
+      security:
+        - AdminKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ThresholdsInput' }
+            example: { device_id: esp32-001, warning_cm: 12, critical_cm: 18 }
+      responses:
+        '200':
+          description: Saved.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Thresholds' }
+              example: { device_id: esp32-001, warning_cm: 12, critical_cm: 18, updated_at: '2026-12-24T10:05:00Z' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/v1/devices:
+    get:
+      tags: [dashboard]
+      operationId: listDevices
+      summary: Registered devices
+      security: []
+      responses:
+        '200':
+          description: Devices ordered by id.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeviceList' }
+              example:
+                items:
+                  - { id: esp32-001, name: Laboratory vessel, online: true, last_seen_at: '2026-12-24T10:00:01Z', created_at: '2026-12-23T08:00:00Z' }
+                count: 1
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  securitySchemes:
+    DeviceKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Device key, measurements only.
+    AdminKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Admin key, thresholds only. The browser keeps it in tab memory.
+
+  parameters:
+    DeviceId:
+      name: device_id
+      in: query
+      required: true
+      schema: { $ref: '#/components/schemas/Identifier' }
+
+  responses:
+    BadRequest:
+      description: Malformed or invalid request. A device must not retry it.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            missingField:
+              value: { error: { code: validation_error, message: device_id is required } }
+            missingLevel:
+              value: { error: { code: validation_error, message: water_level_cm is required when sensor_ok is true } }
+            thresholds:
+              value: { error: { code: validation_error, message: critical_cm must be greater than warning_cm } }
+    Unauthorized:
+      description: The key is missing or wrong for this endpoint.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: unauthorized, message: missing or invalid X-API-Key } }
+    NotFound:
+      description: The device is not registered.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: not_found, message: device not found } }
+    InternalError:
+      description: Server or database failure. A device keeps the packet and retries.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { error: { code: internal_error, message: internal server error } }
+
+  schemas:
+    Identifier:
+      type: string
+      minLength: 1
+      maxLength: 64
+      pattern: '^[A-Za-z0-9_-]+$'
+    WaterState:
+      type: string
+      enum: [NORMAL, WARNING, CRITICAL]
+    State:
+      type: string
+      enum: [NORMAL, WARNING, CRITICAL, NO_DATA]
+
+    Health:
+      type: object
+      required: [status, server_time]
+      properties:
+        status: { type: string, enum: [ok, unavailable] }
+        server_time: { type: string, format: date-time, description: Always with three digits of milliseconds. }
+
+    MeasurementInput:
+      type: object
+      required: [device_id, session_id, seq, sensor_ok, measured_at]
+      properties:
+        device_id: { $ref: '#/components/schemas/Identifier' }
+        session_id:
+          $ref: '#/components/schemas/Identifier'
+          description: New value at every device boot (D-02).
+        seq:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+          description: Increases within a session.
+        water_level_cm:
+          type: number
+          description: |
+            Filtered level. Required when `sensor_ok` is true. A value outside 0 to 400 cm is
+            stored with `valid: false` instead of being rejected, so the fault stays visible.
+        raw_level_cm:
+          type: number
+          description: Optional unfiltered level (D-09).
+        sensor_ok: { type: boolean }
+        measured_at:
+          type: string
+          format: date-time
+          description: |
+            UTC. At most 10 s ahead of the server and at most 24 h old; anything else means that
+            the device clock is not synchronised and gives 400.
+      if:
+        properties: { sensor_ok: { const: true } }
+      then:
+        required: [water_level_cm]
+
+    MeasurementAccepted:
+      type: object
+      required: [id, duplicate, valid, state, received_at]
+      properties:
+        id: { type: integer }
+        duplicate: { type: boolean }
+        valid: { type: boolean, description: Whether the stored record passed the sensor and range checks. }
+        state:
+          $ref: '#/components/schemas/State'
+          description: Device state after this request, same value as in `/status`.
+        received_at: { type: string, format: date-time, description: Server time of the first delivery. }
+
+    Measurement:
+      type: object
+      required: [id, session_id, seq, level_cm, raw_level_cm, valid, measured_at, received_at, recorded_at]
+      properties:
+        id: { type: integer }
+        session_id: { $ref: '#/components/schemas/Identifier' }
+        seq: { type: integer }
+        level_cm: { type: [number, 'null'], description: Always null when `valid` is false. }
+        raw_level_cm: { type: [number, 'null'] }
+        valid: { type: boolean }
+        measured_at: { type: string, format: date-time }
+        received_at: { type: string, format: date-time }
+        recorded_at: { type: string, format: date-time }
+
+    MeasurementList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Measurement' } }
+        count: { type: integer }
+
+    Status:
+      type: object
+      required: [device_id, state, last_known_state, level_cm, last_valid_at, valid_reading_age_sec, latest_sensor_ok, online, last_seen_at, thresholds, trend, pump]
+      properties:
+        device_id: { $ref: '#/components/schemas/Identifier' }
+        state:
+          $ref: '#/components/schemas/State'
+          description: NO_DATA when the last valid reading is older than 15 s or absent (D-08).
+        last_known_state:
+          description: State after the last valid reading. Hysteresis continues from it (D-08).
+          oneOf:
+            - { $ref: '#/components/schemas/WaterState' }
+            - { type: 'null' }
+        level_cm: { type: [number, 'null'], description: Last valid level. Current only if `state` is not NO_DATA. }
+        last_valid_at: { type: [string, 'null'], format: date-time, description: '`recorded_at` of the last valid reading.' }
+        valid_reading_age_sec: { type: [integer, 'null'], minimum: 0 }
+        latest_sensor_ok:
+          type: boolean
+          description: Whether the newest packet passed the sensor and range checks. False if there is no packet.
+        online: { type: boolean, description: A packet was received within the last 15 s. }
+        last_seen_at: { type: [string, 'null'], format: date-time }
+        thresholds:
+          type: object
+          required: [warning_cm, critical_cm]
+          properties:
+            warning_cm: { type: number }
+            critical_cm: { type: number }
+        trend: { $ref: '#/components/schemas/Trend' }
+        pump: { $ref: '#/components/schemas/Pump' }
+
+    Trend:
+      type: object
+      description: |
+        Advisory linear estimate (D-16). It needs at least 6 valid readings in the last 60 s, a
+        rise of at least 1 cm/min and a good linear fit (R2 of at least 0.8). The slope comes from
+        the longest recent part of these readings that is close to a straight line.
+      required: [rate_cm_per_min, eta_to_critical_sec, unavailable_reason]
+      properties:
+        rate_cm_per_min: { type: [number, 'null'], description: Null when there are not enough fresh points. }
+        eta_to_critical_sec: { type: [integer, 'null'], minimum: 0 }
+        unavailable_reason:
+          description: Null exactly when `eta_to_critical_sec` is present. Can be shown to the operator as is.
+          oneOf:
+            - type: string
+              enum:
+                - Device is offline
+                - No valid reading in the last 15 s
+                - Not enough valid readings yet
+                - Water level is not rising steadily
+                - Water level is already at or above the critical threshold
+            - { type: 'null' }
+
+    Pump:
+      type: object
+      description: |
+        Simulated pump, no physical output (D-15). ON at CRITICAL, OFF at NORMAL, in WARNING the
+        previous ON or OFF is kept. INHIBITED while the state is NO_DATA or the device is
+        offline. After an interruption the ON or OFF from before it continues to apply.
+      required: [mode, state, reason]
+      properties:
+        mode: { type: string, const: simulated }
+        state: { type: string, enum: ['ON', 'OFF', INHIBITED] }
+        reason: { type: string }
+
+    Event:
+      type: object
+      required: [id, device_id, type, from_state, to_state, level_cm, occurred_at]
+      properties:
+        id: { type: integer }
+        device_id: { $ref: '#/components/schemas/Identifier' }
+        type: { type: string, enum: [STATE_NORMAL, STATE_WARNING, STATE_CRITICAL, 'ONLINE', 'OFFLINE'] }
+        from_state:
+          description: Null for connectivity events and for the first reading of a device.
+          oneOf:
+            - { $ref: '#/components/schemas/WaterState' }
+            - { type: 'null' }
+        to_state:
+          oneOf:
+            - { $ref: '#/components/schemas/WaterState' }
+            - { type: 'null' }
+        level_cm: { type: [number, 'null'] }
+        occurred_at:
+          type: string
+          format: date-time
+          description: |
+            State events: `recorded_at` of the reading. ONLINE: time of the first packet.
+            OFFLINE: the moment the 15 s timeout expired.
+
+    EventList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Event' } }
+        count: { type: integer }
+
+    ThresholdsInput:
+      type: object
+      required: [device_id, warning_cm, critical_cm]
+      properties:
+        device_id: { $ref: '#/components/schemas/Identifier' }
+        warning_cm: { type: number, exclusiveMinimum: 0 }
+        critical_cm: { type: number, maximum: 400, description: Must be greater than `warning_cm`. }
+
+    Thresholds:
+      type: object
+      required: [device_id, warning_cm, critical_cm, updated_at]
+      properties:
+        device_id: { $ref: '#/components/schemas/Identifier' }
+        warning_cm: { type: number }
+        critical_cm: { type: number }
+        updated_at: { type: string, format: date-time }
+
+    Device:
+      type: object
+      required: [id, name, online, last_seen_at, created_at]
+      properties:
+        id: { $ref: '#/components/schemas/Identifier' }
+        name: { type: string }
+        online: { type: boolean }
+        last_seen_at: { type: [string, 'null'], format: date-time }
+        created_at: { type: string, format: date-time }
+
+    DeviceList:
+      type: object
+      required: [items, count]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Device' } }
+        count: { type: integer }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [validation_error, unauthorized, not_found, internal_error] }
+            message: { type: string }

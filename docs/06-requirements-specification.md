@@ -18,7 +18,7 @@ All acceptance conditions below are **evaluation targets**, not reported test ou
 | FR-08 | Must | Distinguish WARNING and CRITICAL without colour alone. | Text label/icon/banner change with authoritative state. |
 | FR-09 | Should | Expose online/offline and last successful contact independently of reading validity. | After >15 s without a received packet show OFFLINE; contact resumes on a new packet. |
 | FR-10 | Should | Offer a limited time-to-critical estimate for qualified rising series. | "Unavailable" for too few points, non-rising/unstable, invalid or stale data; error measured on 3 scenarios. |
-| FR-11 | Could | Provide simulated pump state with protective conditions. | No simulated command when data are stale/invalid; no physical control. |
+| FR-11 | Must | Provide simulated pump state with protective conditions (D-15). | ON at CRITICAL, OFF at NORMAL, unchanged in WARNING; INHIBITED at NO_DATA or OFFLINE; no physical control. |
 | FR-12 | Must (hardware mode) | Filter repeated sensor observations and report sensor health. | Median of 5 and range rejection assessed with injected spikes and physical reference levels. |
 | FR-13 | Must | Buffer and retry failed uploads with session and sequence identification. | Two-minute outage: distinct `(session_id, seq)` pairs reconcile after reconnection without duplicates; a device reboot does not cause valid packets to be rejected. |
 | FR-14 | Must | Apply one versioned JSON/UTC API contract. | Device, backend, frontend examples and tests use the same schemas. |
@@ -63,6 +63,7 @@ These thresholds are demonstration settings, **not** site-calibrated emergency l
 - Valid **rising** reading: WARNING at `level ≥ warning`; CRITICAL at `level ≥ critical`.
 - **Falling**: CRITICAL persists until `level < critical − 1 cm`; WARNING persists until `level < warning − 1 cm`.
 - Missing or invalid data **cannot** cause an automatic transition to NORMAL.
+- When the last valid reading is older than 15 s the state is `NO_DATA`; `last_known_state` keeps the previous state and the hysteresis continues from it (D-08).
 - **ONLINE** = the service received any structurally accepted contact packet within 15 s.
 - **NO_DATA** = no trustworthy current measurement; **OFFLINE** = connectivity loss. The UI must keep these distinct. (Interviewee E-01 calls the first case "STALE DATA"; in this project it is shown as NO_DATA together with the age of the last valid reading.)
 
@@ -80,7 +81,7 @@ These thresholds are demonstration settings, **not** site-calibrated emergency l
 | FR-07 | HistoryPage; LevelChart; API | VT-07 gap and empty-state checks |
 | FR-09, NFR-09 | Freshness service; DevicePage | VT-08 15 s silence, sensor-failure distinction |
 | FR-10 | Trend estimator; forecast card | VT-09 prediction and suppression |
-| FR-11 | Simulation state module (optional) | VT-10 invalid-data actuation-inhibit |
+| FR-11 | Simulated pump in the state service | VT-10 invalid-data actuation-inhibit |
 | FR-13, NFR-03 | Bounded queue; dedup repository | VT-11 outage recovery, PDR, uniqueness |
 | FR-15 | Threshold handler; ThresholdForm | VT-12 invalid/save/auth |
 | NFR-01 | Simulator + API + dashboard | VT-13 e2e latency |
@@ -101,7 +102,7 @@ Answers refer to the [interview records](evidence/interview-records-2026-10-21.m
 | FR-08, NFR-07, NFR-08 | E-01 Q3 |
 | FR-09, NFR-09 | E-01 Q4; E-02 Q3; E-03 Q5 |
 | FR-10 (Should, not Must) | E-01 Q5; E-03 Q6 |
-| FR-11 (Could, simulated only) | E-02 Q4 |
+| FR-11 (simulated only; raised from Could to Must because the project title includes control) | E-02 Q4 |
 | FR-12, NFR-02 | E-03 Q3 |
 | FR-13, NFR-03 | E-03 Q4 |
 | Test-related requirements (NFR-06, VT-01…VT-17) | E-03 Q5; E-02 Q5 |
