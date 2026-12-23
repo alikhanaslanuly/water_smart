@@ -71,6 +71,38 @@ jobs:
           go vet ./...
           go test -race -count=1 ./...
 
+  firmware:
+    name: Firmware logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install platformio
+      - run: pio test -e native
+        working-directory: iot/firmware
+
+  python:
+    name: Simulator, stand scripts and experiments
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        folder:
+          - iot/simulator
+          - iot/firmware/tools
+          - experiments/h1_filters
+          - experiments/h2_early_warning
+          - experiments/h3_delivery
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest
+        working-directory: ${{ matrix.folder }}
+
   openapi:
     name: OpenAPI contract validation
     runs-on: ubuntu-latest
