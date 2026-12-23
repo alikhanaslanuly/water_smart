@@ -88,14 +88,21 @@ Supervisor: **Shyryn Tutkyshbayeva**
 **Title:** Experimental Evidence (Strictly Verified Repository Numbers)  
 *Visual:* `experiments/h2_early_warning/results/pilot-comparison.svg`
 
-- **H1 (Sensor filtering, Alikhan):** Stand MAE and filter latency — **not measured** (in progress under DIP-24/32; acceptance target `MAE <= 1 cm`).
+- **H1 (Sensor filtering, Alikhan):** Stand MAE and filter latency — **not measured**, the sensor is not available yet. Logger, forms and the comparison of four filters are ready (`experiments/h1_filters/`); acceptance target `MAE <= 1 cm`.
 - **H2 (Early warning, Nursultan — *pilot, simulation*, `experiments/h2_early_warning/results/pilot-summary.md`):**
   - Disjoint whole-recording split (`8 train` / `10 test`, horizon `H = 60 s`, thresholds `15 / 20 cm`):
     - `threshold_only (15 cm)`: mean lead **67.0 s** (median **70.0 s**), false alarm rate **20.0% (1/5)**, miss rate **0.0% (0/5)**.
     - `linear_trend (OLS)`: mean lead **69.0 s** (median **70.0 s**), false alarm rate **40.0% (2/5)**, miss rate **0.0% (0/5)**.
     - `holt`: mean lead **71.0 s** (median **70.0 s**), false alarm rate **40.0% (2/5)**, miss rate **0.0% (0/5)**.
   - **Honest finding:** On the simulation pilot, threshold-only (`15 cm`) is **not worse** than linear trend or Holt (+2–4 s lead time does not justify doubling false alarms). Full evaluation on `data/stand/` is scheduled before `2027-01-31`.
-- **H3 (Delivery & buffering under packet loss/outages, Bekarys):** PDR, duplicates, and delay — **not measured** (in progress under DIP-23/28).
+- **H3 (Delivery during loss and outages, Bekarys — *pilot, simulation*, `experiments/h3_delivery/results/pilot/summary.md`):**
+  - 3 runs per condition, 288 readings each:
+
+    | Condition | With buffer | Without buffer | Duplicates in DB |
+    | --- | ---: | ---: | ---: |
+    | Loss 30% | **100.0%** | 86.8% | 0 |
+    | Outage 2 min | **100.0%**, recovery up to 23.8 s | 75.0% | 0 |
+  - The same check of the firmware logic on a computer: 3 outages of 2 minutes, 103 of 103 readings stored once (`iot/firmware/host/results/outage-120s.json`, *simulation*). A real ESP32: **not measured**. Full H3 by `2027-01-31`.
 
 ---
 
@@ -104,14 +111,17 @@ Supervisor: **Shyryn Tutkyshbayeva**
 
 | Remark | Sprint Status | Artifact / Evidence |
 | --- | --- | --- |
-| UI ran on mock data only | Ready for API v1.1 (`mock-api` verified; Go integration follows DIP-18 merge) | `frontend/src/services/api.ts`, `dip26.test.tsx` (121/121 tests) |
+| UI ran on mock data only | Five views on API v1.1; Go API, PostgreSQL and interface start with one command | `docker-compose.yml`, `frontend/src/services/api.ts`, `backend/` |
 | Mobile usability (`360 px`) | Completed in responsive web UI (PWA out of scope) | `docs/usability/vt17-mobile-360-report.md`, `screenshots/mobile-360-dashboard.png` |
-| Missing control in "monitoring and control" | Simulated pump control (`ON/OFF/INHIBITED`, D-15) | `Dashboard.tsx` (`Pump Control · Simulation`), `mock-api.mjs` |
+| Missing control in "monitoring and control" | Simulated pump control (`ON/OFF/INHIBITED`, D-15) | `Dashboard.tsx` (`Pump Control · Simulation`), `backend/internal/domain/` |
 | H2 (early warning) | Simulation pilot completed; supports `data/stand/` CSVs | `experiments/h2_early_warning/results/pilot-summary.md` |
 | Interviews & usability study | Protocol, SUS, `?variant=baseline`, outreach kit & 8 questions ready; interview after Jan 5 | `docs/11-usability-study.md`, `docs/usability/operator-interview-kit.md` |
 | CI & PR evidence | GitHub Actions CI workflow ready; evidence log tracked | `.github/workflows/ci.yml`, `docs/11-evidence-log.md` |
-| Water quality (pH/TDS/turbidity) | Methodology and recording template documented (`§9.5`), next phase | `docs/09`, PDF §9.5 (*not measured*) |
-| Public YouTrack, 3.3 V schematic, H1, H3 | In progress by Bekarys and Alikhan on Dec 22–26 schedule | `DIP-16…34` |
+| Water quality (pH/TDS/turbidity) | Methodology and recording template documented (`§9.5`), next phase | `docs/09` section 8, PDF §9.5 (*not measured*) |
+| Sensor model and `3.3 V` schematic | Three models compared, `A02YYUW` recommended; drawings and divider calculated, bench measurement *not done* | `docs/12-hardware.md` |
+| ESP32 firmware with buffer | Compiles, logic tested on a computer; real board *not measured* | `iot/firmware/` |
+| Public YouTrack | Opens without signing in | `https://siitwura.youtrack.cloud/` |
+| H1 calibration, H3 delivery | H1: scripts ready, *not measured*. H3: pilot, simulation | `experiments/h1_filters/`, `experiments/h3_delivery/` |
 
 ---
 
@@ -121,7 +131,7 @@ Supervisor: **Shyryn Tutkyshbayeva**
 - **Laboratory `25 cm` test vessel**, not an operational municipal drainage collector (no testing for silt buildup, icing, battery autonomy, or corrosive environments).
 - **No physical pump actuation:** Only safe backend pump simulation with `INHIBITED` interlock on invalid or stale data.
 - **Local Wi-Fi + HTTP + `X-API-Key`:** Appropriate for a controlled laboratory demo (NFR-10); internet deployment would require TLS and full user authentication.
-- **Experimental maturity:** H2 is currently *pilot, simulation* only; H1, H3, end-to-end latency VT-13, and operator usability sessions (SUS, 5–8 participants) are still **not measured**.
+- **Experimental maturity:** H2 and H3 are *pilot, simulation* only; the firmware on a real ESP32, H1, end-to-end latency VT-13, and operator usability sessions (SUS, 5–8 participants) are still **not measured**.
 
 ---
 
@@ -129,7 +139,7 @@ Supervisor: **Shyryn Tutkyshbayeva**
 **Title:** Responsibility Split (SE-2409)
 
 - **Amanzholov Alikhan (IoT & Hardware):** Sensor trade-off and `3.3 V`-safe schematic (`DIP-31`), ESP32 firmware with `720`-record buffer (`DIP-20`), `data/stand/` test vessel (`DIP-32`), H1 filter experiment (`DIP-24`), and evidence log `docs/11-evidence-log.md` (`DIP-30`).
-- **Kenzhebek Bekarys (Backend & Architecture):** OpenAPI contract `api/openapi.yaml` (`DIP-16a`), PostgreSQL migrations (`DIP-17`), Go REST API (`DIP-18`), reproducible simulator (`DIP-16b`), Docker Compose (`DIP-21`), backend pump simulation (`DIP-34`), and H3 delivery tests (`DIP-23`, `DIP-28`).
+- **Kenzhebek Bekarys (Backend & Architecture):** OpenAPI contract `api/openapi.yaml` (`DIP-16a`), PostgreSQL migrations (`DIP-17`), Go REST API (`DIP-18`), reproducible simulator (`DIP-16b`), Docker Compose (`DIP-21`), backend pump simulation (`DIP-34`), API and state tests (`DIP-23`, `DIP-28`), and the H3 pilot (`DIP-25`).
 - **Mukhidinov Nursultan (Frontend, UX, CI & H2):** UI fixes & Vite `6.4.6` (`DIP-38`), 5 views on API v1.1 + simulated pump (`DIP-26`), Studio Bento dual-theme redesign + `360 px` mobile layout & WCAG 2.2 AA (`DIP-35`, 121 tests), GitHub Actions CI (`DIP-37`), Python H2 early-warning pilot (`DIP-33`), operator interview & confirmation kit (`DIP-29`), and pre-defense slides & `docs/08` (`DIP-39`).
 
 ---
