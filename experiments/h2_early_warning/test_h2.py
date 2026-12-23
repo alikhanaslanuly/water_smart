@@ -10,10 +10,47 @@ from h2_models import (
     first_alert_threshold,
     load_recording_csv,
 )
-from run_pilot import run
+from run_pilot import excluded_runs, load_stand_dataset, run, thin_out
 
 
 class TestH2EarlyWarning(unittest.TestCase):
+    def test_raw_stand_pings_become_readings_every_5_s(self):
+        pings = [Sample(i * 0.4, 5.0 + i * 0.01, True) for i in range(100)]
+        pings[25] = Sample(10.0, 50.0, True)  # spike in the window of the reading at 10 s
+        rec = thin_out(Recording("run_01", "test", "stand", "", tuple(pings)))
+        self.assertEqual(len(rec.samples), 7)
+        for a, b in zip(rec.samples, rec.samples[1:]):
+            self.assertAlmostEqual(b.t_s - a.t_s, 5.0, delta=0.41)
+        self.assertTrue(all(s.level_cm < 7 for s in rec.samples))
+
+    def test_lost_echo_gives_an_invalid_reading(self):
+        pings = tuple(Sample(i * 0.4, None if 20 <= i <= 26 else 5.0, not 20 <= i <= 26) for i in range(60))
+        rec = thin_out(Recording("run_01", "test", "stand", "", pings))
+        self.assertEqual([s.sensor_ok for s in rec.samples], [True, False, True, True])
+
+    def test_recording_with_5_s_step_is_not_changed(self):
+        rec = Recording("r", "test", "stand", "", tuple(Sample(i * 5.0, 5.0, True) for i in range(10)))
+        self.assertIs(thin_out(rec), rec)
+
+    def test_stand_run_is_excluded_and_does_not_touch_the_pilot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            stand = Path(tmp) / "stand"
+            stand.mkdir()
+            header = "ts_utc,t_ms,raw_distance_cm,raw_level_cm,sensor_ok\n"
+            for n in range(1, 6):
+                rows = "".join(f",{i * 400},,{5 + i * 0.03 * n:.2f},true\n" for i in range(400))
+                (stand / f"run_{n:02d}.csv").write_text(header + rows, encoding="utf-8")
+            (stand / "runs.csv").write_text("run_id,notes\nrun_01,exclude: ruler moved\nrun_02,\n", encoding="utf-8")
+            self.assertEqual(excluded_runs(stand), ["run_01"])
+            train, test = load_stand_dataset(stand)
+            self.assertEqual([r.run_id for r in train + test], ["run_02", "run_03", "run_04", "run_05"])
+            base = Path(tmp) / "base"
+            run(input_dir=stand, base_dir=base)
+            summary = (base / "results" / "stand" / "pilot-summary.md").read_text(encoding="utf-8")
+            self.assertIn("False alarms are not measured", summary)
+            self.assertNotIn("simulator pilot only", summary)
+            self.assertFalse((base / "results" / "pilot-summary.md").exists())
+
     def test_loads_physical_stand_csv_format(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "run_01.csv"
