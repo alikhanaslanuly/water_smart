@@ -24,6 +24,8 @@ This generates reproducible simulator CSVs (`data/sim/train/`, `data/sim/test/`)
 python experiments/h2_early_warning/run_pilot.py --input-dir data/stand
 ```
 
+The stand saves a raw ping every 0.4 s. They are turned into readings every 5 s with the median of the last 5 pings, as in the firmware. Runs with `exclude` in the notes of `runs.csv` are skipped. Results go to `results/stand/`, the simulation pilot is not overwritten. A false alarm rate needs runs that stop below 20 cm.
+
 ## Run unit tests
 
 ```bash

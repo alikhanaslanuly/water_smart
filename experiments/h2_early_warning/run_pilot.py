@@ -3,6 +3,7 @@ import csv
 import json
 import math
 import random
+import statistics
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -12,6 +13,7 @@ from h2_models import (
     WARN_CM,
     MethodMetrics,
     Recording,
+    Sample,
     evaluate_method,
     first_alert_holt,
     first_alert_linear_trend,
@@ -108,9 +110,43 @@ def generate_pilot_dataset(sim_dir: Path) -> Tuple[List[Recording], List[Recordi
     return train_recs, test_recs
 
 
+def thin_out(rec: Recording, step_s: float = 5.0, pings: int = 5, min_valid: int = 3) -> Recording:
+    """Turn raw stand pings (every 0.4 s) into readings every 5 s, as the firmware does.
+
+    A reading is the median of the last pings before its time. Fewer than min_valid good pings
+    give an invalid reading. A recording that already has a step of about 5 s is not changed.
+    """
+    samples = rec.samples
+    if len(samples) < 2 or (samples[-1].t_s - samples[0].t_s) / (len(samples) - 1) > step_s / 2:
+        return rec
+    readings: List[Sample] = []
+    window: List[Sample] = []
+    due = samples[0].t_s + step_s
+    for sample in samples:
+        window = (window + [sample])[-pings:]
+        if sample.t_s >= due:
+            valid = [s.level_cm for s in window if s.sensor_ok and s.level_cm is not None]
+            ok = len(valid) >= min_valid
+            readings.append(Sample(sample.t_s, statistics.median(valid) if ok else None, ok))
+            due += step_s
+    return Recording(rec.run_id, rec.split, rec.source, rec.scenario, tuple(readings))
+
+
+def excluded_runs(stand_dir: Path) -> List[str]:
+    """Runs marked with 'exclude' in the notes of runs.csv."""
+    path = stand_dir / "runs.csv"
+    if not path.exists():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return [r["run_id"] for r in csv.DictReader(f) if "exclude" in (r.get("notes") or "").lower()]
+
+
 def load_stand_dataset(stand_dir: Path) -> Tuple[List[Recording], List[Recording]]:
-    files = sorted(p for p in stand_dir.glob("run_*.csv"))
-    recs = [load_recording_csv(p, split="test", source="stand", scenario=p.stem) for p in files]
+    excluded = excluded_runs(stand_dir)
+    files = sorted(p for p in stand_dir.glob("run_*.csv") if p.stem not in excluded)
+    recs = [thin_out(load_recording_csv(p, split="test", source="stand", scenario=p.stem)) for p in files]
+    if not recs:
+        raise SystemExit(f"No recordings run_*.csv in {stand_dir}: not measured yet.")
     if len(recs) < 2:
         return recs, recs
     cut = max(1, len(recs) // 2)
@@ -273,9 +309,13 @@ def write_markdown_report(
         )
         verdict = (
             f"**Honest finding ({source_label}):** `{best_trend.method}` increased mean lead time before CRITICAL "
-            f"by +{bt_lead - th_lead:.1f} s over threshold-only ({bt_lead:.1f} s vs {th_lead:.1f} s) {far_note}. "
-            f"This is a simulator pilot only; physical stand confirmation is pending (due 2027-01-31)."
+            f"by +{bt_lead - th_lead:.1f} s over threshold-only ({bt_lead:.1f} s vs {th_lead:.1f} s) {far_note}."
+            + ("" if source_label == "physical stand" else
+               " This is a simulator pilot only; physical stand confirmation is pending (due 2027-01-31).")
         )
+    if th.negative_runs == 0:
+        verdict += (" **False alarms are not measured:** every test recording reaches CRITICAL. "
+                    "Runs that stop below 20 cm are needed.")
 
     lines = [
         f"# H2 Early Warning Evaluation Summary ({source_label})",
@@ -290,9 +330,10 @@ def write_markdown_report(
         p_str = ", ".join(f"{k}={v}" for k, v in m.params.items()) if m.params else "fixed 15 cm"
         mean_s = "—" if m.mean_lead_time_sec is None else f"{m.mean_lead_time_sec:.1f}"
         med_s = "—" if m.median_lead_time_sec is None else f"{m.median_lead_time_sec:.1f}"
+        far_s = f"{m.false_alarm_rate * 100:.1f}% ({m.false_alarms}/{m.negative_runs})" if m.negative_runs else "not measured"
         lines.append(
             f"| `{m.method}` | `{p_str}` | {m.positive_runs} / {m.negative_runs} | {mean_s} | {med_s} | "
-            f"{m.false_alarm_rate * 100:.1f}% ({m.false_alarms}/{m.negative_runs}) | {m.miss_rate * 100:.1f}% ({m.misses}/{m.positive_runs}) |"
+            f"{far_s} | {m.miss_rate * 100:.1f}% ({m.misses}/{m.positive_runs}) |"
         )
     lines.extend([
         "",
@@ -314,6 +355,8 @@ def run(input_dir: Optional[Path] = None, base_dir: Optional[Path] = None) -> Di
     results_dir = root / "results"
     if input_dir is not None:
         train_recs, test_recs = load_stand_dataset(input_dir)
+        results_dir = results_dir / "stand"  # the simulation pilot must not be overwritten
+        results_dir.mkdir(parents=True, exist_ok=True)
         source_label = "physical stand"
     else:
         train_recs, test_recs = generate_pilot_dataset(root / "data" / "sim")
