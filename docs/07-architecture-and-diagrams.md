@@ -48,7 +48,8 @@ The PNG/SVG files are generated from the `.dot` files (`dot -Tpng -Gdpi=150 <nam
 | Validation + deduplication | Check structure and uniqueness |
 | Threshold state + event logging | Record state transitions |
 | Connectivity & validity status | Decide whether data are current and valid |
-| Trend estimation (optional) | Uses recent valid observations only |
+| Trend estimation (advisory) | Uses recent valid observations only |
+| Simulated pump | ON, OFF or INHIBITED from the state and freshness (D-15); no physical output |
 | Repository | Owns SQL persistence and migrations |
 | PostgreSQL | `devices`, `thresholds`, `measurements`, `events` |
 
@@ -65,16 +66,16 @@ The separation allows unit tests of state logic **without** hardware or a databa
 | Device and sensor health | FR-09, NFR-09 | UC-04 | Connectivity & validity status | `devices`, `measurements.valid` | `GET /api/v1/status`, `GET /api/v1/devices` |
 | Threshold configuration | FR-04, FR-15 | UC-05 | HTTP handlers (authenticated), threshold form | `thresholds` | `GET`/`PUT /api/v1/thresholds` |
 | Trend estimate (optional) | FR-10 | View trend estimate | Trend estimation | valid `measurements` | `trend` in `GET /api/v1/status` |
-| Pump simulation (optional) | FR-11 | Context diagram, optional | Simulation module | none | none in v1.1 |
+| Pump simulation | FR-11 | Context diagram | State service | `devices.pump_on` | `pump` in `GET /api/v1/status` |
 
 ## 5. Relational model
 
 | Entity | Core attributes | Integrity rule |
 | --- | --- | --- |
-| `devices` | id, name, created_at | One persistent identifier per logical sensor node |
-| `thresholds` | device_id, warning_cm, critical_cm, updated_at | One per device; critical > warning |
-| `measurements` | id, device_id, session_id, seq, level_cm (nullable), valid, measured_at, received_at, recorded_at | Device FK; **unique (device_id, session_id, seq)** |
-| `events` | id, device_id, type, from_state, to_state, level_cm, created_at | One event per change; link to the reading where possible |
+| `devices` | id, name, created_at, online, last_seen_at, last_recorded_at, latest_sensor_ok, last_valid_at, last_valid_level_cm, last_known_state, pump_on | One persistent identifier per logical sensor node; the row also holds the current state and is locked while a packet is processed |
+| `thresholds` | device_id, warning_cm, critical_cm, updated_at | One per device; critical > warning > 0 |
+| `measurements` | id, device_id, session_id, seq, level_cm (nullable), raw_level_cm (nullable), valid, measured_at, received_at, recorded_at | Device FK; **unique (device_id, session_id, seq)** |
+| `events` | id, device_id, type, from_state, to_state, level_cm, measurement_id, occurred_at, created_at | One event per change; state events link to the reading |
 
 Index: `(device_id, recorded_at DESC)` for recent-history queries.
 
@@ -87,97 +88,53 @@ Index: `(device_id, recorded_at DESC)` for recent-history queries.
 
 ## 7. REST API contract v1.1
 
-Base path `/api/v1`, JSON, UTC timestamps. Samples are **illustrative**, not captured from a running server. Compared with v1 the contract adds `session_id`, `last_valid_at`, `latest_sensor_ok`, `valid_reading_age_sec` and allows `water_level_cm` to be omitted on sensor failure (see decisions D-01…D-03 in [05](05-technology-comparison.md#4-contract-and-semantics-decisions)). **Backend implementation of v1.1 is pending** (DIP-18, DIP-26).
+The contract is [`api/openapi.yaml`](../api/openapi.yaml): base path `/api/v1`, JSON, UTC timestamps, examples for every case. If this page and the file differ, the file is right. The service in `backend/` implements it. Decisions D-01 to D-16 and their reasons are in [05](05-technology-comparison.md#4-contract-and-semantics-decisions).
 
-**Submit measurement**
+| Endpoint | Key | Purpose |
+| --- | --- | --- |
+| `POST /api/v1/measurements` | device | Submit one packet; 201 new, 200 duplicate |
+| `GET /api/v1/measurements` | none | History: `device_id`, `from`, `to`, `limit` up to 5000 (default 1000), ascending by `recorded_at` |
+| `GET /api/v1/status` | none | Level, state, freshness, connectivity, forecast, simulated pump |
+| `GET /api/v1/events` | none | State and connectivity events, newest first |
+| `GET /api/v1/thresholds` | none | Thresholds of a device |
+| `PUT /api/v1/thresholds` | admin | Change thresholds; `critical > warning > 0` |
+| `GET /api/v1/devices` | none | Registered devices |
+| `GET /health` | none | Health check and `server_time` for D-06 |
 
-```http
-POST /api/v1/measurements
-Content-Type: application/json
-X-API-Key: <local-device-key>
+Errors have the form `{"error":{"code":"validation_error","message":"device_id is required"}}` with 400, 401, 404 or 500.
 
-{
-  "device_id": "esp32-001",
-  "session_id": "b7c1f3a2",
-  "seq": 123,
-  "water_level_cm": 12.4,
-  "sensor_ok": true,
-  "measured_at": "2026-10-22T10:00:00Z"
-}
-```
+**Changed since the first v1.1 text on this page:** `duplicate` and `valid` in the answer to a packet (D-07); `raw_level_cm` (D-09); `last_known_state`, `trend.unavailable_reason` and `pump` in the status; `from`, `to`, `session_id`, `seq`, `measured_at`, `received_at` in history (D-14); `server_time` in health (D-06); `occurred_at` in events; `rate_cm_per_min` can be `null`.
 
-```http
-HTTP/1.1 201 Created
-{ "id": 1, "state": "NORMAL", "received_at": "2026-10-22T10:00:01Z" }
-```
+### How a packet is processed
 
-Sensor failure (level omitted, stored as an invalid diagnostic record, no effect on state or trend):
+All steps run in one transaction that holds the lock of the device row, so two parallel packets of one device cannot create two events.
 
-```json
-{ "device_id": "esp32-001", "session_id": "b7c1f3a2", "seq": 124, "sensor_ok": false, "measured_at": "2026-10-22T10:00:05Z" }
-```
-
-**Current status**
-
-```http
-GET /api/v1/status?device_id=esp32-001
-
-{
-  "device_id": "esp32-001",
-  "state": "NORMAL",
-  "level_cm": 12.4,
-  "last_valid_at": "2026-10-22T10:00:00Z",
-  "valid_reading_age_sec": 1,
-  "latest_sensor_ok": true,
-  "online": true,
-  "last_seen_at": "2026-10-22T10:00:01Z",
-  "thresholds": {"warning_cm": 15, "critical_cm": 20},
-  "trend": {"rate_cm_per_min": 0.0, "eta_to_critical_sec": null}
-}
-```
-
-`state` is one of `NORMAL`, `WARNING`, `CRITICAL`, `NO_DATA`. `online` reflects contact only; `level_cm` is the last **valid** level (or `null`).
-
-**History**
-
-```http
-GET /api/v1/measurements?device_id=esp32-001&limit=2
-
-{
-  "items": [
-    {"id": 1, "level_cm": 12.4, "valid": true, "recorded_at": "2026-10-22T10:00:00Z"}
-  ],
-  "count": 1
-}
-```
-
-| Endpoint | Purpose |
-| --- | --- |
-| `GET /api/v1/events?device_id=…` | Ordered state/online/offline events with stable ID, time, type, level when valid |
-| `GET /api/v1/thresholds?device_id=…` | Read device-specific thresholds |
-| `PUT /api/v1/thresholds` | Authenticated update; reject `critical ≤ warning` |
-| `GET /api/v1/devices` | List monitoring devices |
-| `GET /health` | Health check for local deployment |
-
-Errors: `400` → `{"error":{"code":"validation_error","message":"device_id is required"}}`; `401` for a missing or wrong key.
+1. Check the key, the fields and the clock.
+2. Lock the device row.
+3. Insert the measurement. If the packet already exists, only the contact time changes.
+4. Update contact; write ONLINE if the device was offline.
+5. If the packet is late or invalid, stop here (D-05).
+6. Compute the state with hysteresis and the pump command; write one event if the state changed.
 
 ## 8. Field semantics
 
 | Field | Type / units | Rule |
 | --- | --- | --- |
-| `device_id` | string, 1–64 chars | Alphanumerics, hyphen, underscore |
-| `session_id` | string | New value at every device boot; makes `seq` unique per session (D-02) |
+| `device_id` | string, 1–64 chars | Letters, digits, hyphen, underscore |
+| `session_id` | string, 1–64 chars | New value at every device boot; makes `seq` unique per session (D-02) |
 | `seq` | non-negative integer | Increases within a session |
-| `water_level_cm` | finite number, cm | Required when `sensor_ok=true`; optional when `false` (D-03). Nominal range 0–400, further limited by the vessel |
+| `water_level_cm` | number, cm | Required when `sensor_ok=true`. Outside 0–400 the record is stored as invalid |
+| `raw_level_cm` | number, cm, optional | Unfiltered level (D-09) |
 | `sensor_ok` | boolean | `false` samples are excluded from state and trend |
-| `measured_at` | ISO-8601 UTC | Source time; latency claims need clock synchronisation |
-| `received_at` | server UTC | Connectivity and audit ordering |
-| `recorded_at` | UTC | Ordering timestamp for history queries |
-| `valid` | boolean, server-derived | Passes plausibility/sensor checks |
-| `last_valid_at` | UTC, server-derived | Time of the latest valid measurement |
-| `latest_sensor_ok` | boolean | Sensor flag of the most recent packet |
+| `measured_at` | RFC 3339 UTC | Source time, at most 10 s ahead of the server and 24 h old |
+| `received_at` | server UTC | Connectivity and delivery delay |
+| `recorded_at` | UTC, server-derived | `min(measured_at, received_at)`; order, freshness, trend |
+| `valid` | boolean, server-derived | `sensor_ok` and a level within 0–400 cm |
+| `last_valid_at` | UTC, server-derived | `recorded_at` of the latest valid measurement |
+| `latest_sensor_ok` | boolean | `valid` of the newest packet |
 | `valid_reading_age_sec` | integer | Age of the latest valid reading |
+| `last_known_state` | state or null | State after the latest valid reading |
 
 ## 9. Security boundary
 
-Key-based protection (`X-API-Key`) is adequate **only** for a trusted local demonstration (NFR-10). Public hosting would need transport encryption and stronger device identity; the browser must never hold the device-ingestion key.
+Key-based protection (`X-API-Key`) is adequate **only** for a trusted local demonstration (NFR-10). The device key and the admin key are different and each opens one endpoint only. Browser access is limited by CORS to the address of the interface. Public hosting would need transport encryption and stronger device identity; the browser must never hold the device-ingestion key.
