@@ -21,7 +21,7 @@ export default function EventsPage(c: Ctx) {
     (!q || `${e.device} ${e.description} ${e.type}`.toLowerCase().includes(q.toLowerCase())));
   const per = 10, pages = Math.max(1, Math.ceil(rows.length / per));
   const page = rows.slice(pg * per, pg * per + per);
-  const types = ["Threshold", "Connectivity", "Device Health", "Data Quality", "System"];
+  const types = ["Threshold", "Connectivity", "Device Health", "Data Quality", "Pump (Simulated)", "System"];
   const alerts = all.filter(e => e.severity !== "INFO").slice(0, 2);
   return (
     <>

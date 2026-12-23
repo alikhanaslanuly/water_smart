@@ -37,7 +37,7 @@ export function TankGauge({
       ? pal.crit
       : state === "WARNING"
         ? pal.warn
-        : state === "UNKNOWN"
+        : state === "NO_DATA"
           ? pal.unknownFill
           : pal.normalFill;
 

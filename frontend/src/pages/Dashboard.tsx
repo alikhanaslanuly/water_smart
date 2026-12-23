@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
-import { AlertTriangle, Clock3, Droplet, FileText, Gauge, Radio, TrendingUp, Wifi } from "lucide-react";
+import { AlertTriangle, Clock3, Droplet, FileText, Gauge, Power, Radio, TrendingUp, Wifi } from "lucide-react";
 import type { Ctx, DrainEvent, Measurement } from "../types/telemetry";
-import { deviceId } from "../services/api";
-import { Banner, Dot } from "../components/StatusBadge";
+import { Banner, Dot, StatusBadge } from "../components/StatusBadge";
 import { LevelChart, yScaleFor } from "../components/LevelChart";
 import { TankGauge } from "../components/TankGauge";
 import { CapsuleMeter, RangePills, Sparkline } from "../components/MicroViz";
-import { Card, DateStamp, Kpi, Title } from "../ui";
+import { Card, DateStamp, Kpi, Select, Title } from "../ui";
 import { RANGES, fmtAge, fmtDate, fmtHMS, fmtShortDT, r1, rangeHours } from "../format";
 
 export default function Dashboard(c: Ctx) {
@@ -28,8 +27,10 @@ export default function Dashboard(c: Ctx) {
   const critPos = Math.min(98, (c.crit / scaleMax) * 100);
   const pctCrit = c.level !== null && c.crit > 0 ? Math.min(100, Math.round((c.level / c.crit) * 100)) : 0;
   const margin = c.level !== null ? r1(c.crit - c.level) : null;
-  const stateTone = c.state === "CRITICAL" ? "critical" : c.state === "WARNING" ? "warning" : c.state === "UNKNOWN" ? "unknown" : "normal";
+  const stateTone = c.state === "CRITICAL" ? "critical" : c.state === "WARNING" ? "warning" : c.state === "NO_DATA" ? "unknown" : "normal";
   const meterTone = c.state === "CRITICAL" ? "critical" : c.state === "WARNING" ? "warning" : "normal";
+  const pumpKind = !c.pump ? "info" : c.pump.state === "ON" ? "critical" : c.pump.state === "INHIBITED" ? "warning" : "online";
+  const deviceIds = c.devices.map(d => d.id);
 
   return (
     <>
@@ -37,10 +38,14 @@ export default function Dashboard(c: Ctx) {
         eyebrow="Live Telemetry Overview"
         right={
           <div className="title-meta">
-            <span className="channel-chip">
-              <Radio size={14} aria-hidden="true" />
-              <strong>{deviceId}</strong> · Site A
-            </span>
+            {deviceIds.length > 1 ? (
+              <Select label="" ariaLabel="Select device" value={c.deviceId} onChange={c.setDeviceId} options={deviceIds} />
+            ) : (
+              <span className="channel-chip">
+                <Radio size={14} aria-hidden="true" />
+                <strong>{c.deviceId}</strong> · Site A
+              </span>
+            )}
             <DateStamp now={c.now} />
           </div>
         }
@@ -65,7 +70,7 @@ export default function Dashboard(c: Ctx) {
               </div>
               <div className="hero-sub-row">
                 {c.delta !== null && <span className="delta">{c.delta >= 0 ? "↑ +" : "↓ "}{c.delta} cm</span>}
-                <span className="kpi-s">{c.delta !== null ? "vs last reading" : "awaiting next sample"}</span>
+                <span className="kpi-s">{c.delta !== null ? "vs last reading" : c.isCurrent ? "awaiting next sample" : "not current"}</span>
               </div>
             </div>
             <Sparkline values={sparkValues} theme={c.theme} tone={stateTone} />
@@ -144,7 +149,7 @@ export default function Dashboard(c: Ctx) {
                   ) : (
                     <div className="eta na">Forecast unavailable</div>
                   )}
-                  <p className="muted">Based on recent trend when data are sufficient.</p>
+                  <p className="muted">{c.eta !== null ? "Server-computed linear trend estimate." : c.etaReason ?? "Forecast unavailable."}</p>
                 </div>
                 <div className="depth-readout">
                   <div className="depth-readout-label">Critical Headroom</div>
@@ -164,6 +169,19 @@ export default function Dashboard(c: Ctx) {
             </div>
           </Card>
           <Card
+            title="Pump Control"
+            icon={Power}
+            action={<StatusBadge kind="info">Simulation</StatusBadge>}
+          >
+            <div className="pump-box">
+              <div className="pump-head">
+                <span className="pump-label">Simulated Actuator State</span>
+                <StatusBadge kind={pumpKind}>{c.pump ? c.pump.state : "NO DATA"}</StatusBadge>
+              </div>
+              <p className="muted">{c.pump ? c.pump.reason : "Pump status unavailable (no current server response)."}</p>
+            </div>
+          </Card>
+          <Card
             title="Recent Events"
             icon={FileText}
             action={<button className="link" onClick={() => c.setPage("Events")}>View All</button>}
@@ -178,6 +196,7 @@ export default function Dashboard(c: Ctx) {
                   </div>
                 </li>
               ))}
+              {!recent.length && <li className="muted">No recent events recorded.</li>}
             </ul>
           </Card>
         </div>

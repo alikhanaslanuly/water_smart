@@ -3,8 +3,8 @@ import {
   AlertTriangle, ArrowUpDown, CalendarDays, ChevronDown, CircleCheck, Download, Droplet,
   FileText, Filter, RefreshCw, Sigma, TrendingUp, Wifi
 } from "lucide-react";
-import type { Ctx, Measurement } from "../types/telemetry";
-import { deviceId, toCsv } from "../services/api";
+import type { Ctx, DrainState, Measurement } from "../types/telemetry";
+import { toCsv } from "../services/api";
 import { Dot } from "../components/StatusBadge";
 import { LevelChart } from "../components/LevelChart";
 import { RangePills } from "../components/MicroViz";
@@ -22,7 +22,8 @@ export default function HistoryPage(c: Ctx) {
     () => c.measurements.filter((m: Measurement) => new Date(m.timestamp).getTime() >= end - h * 3600000),
     [c.measurements, end, h]
   );
-  const rows = inRange.filter(m => status === "All Status" || cap(m.state) === status);
+  const stateLabel = (s: DrainState) => (s === "NO_DATA" ? "No Data" : cap(s));
+  const rows = inRange.filter(m => status === "All Status" || stateLabel(m.state) === status);
   const valid = inRange.filter(m => m.level !== null && m.sensorOk) as (Measurement & { level: number })[];
   const min = valid.reduce((a, b) => (b.level < a.level ? b : a), valid[0]);
   const max = valid.reduce((a, b) => (b.level > a.level ? b : a), valid[0]);
@@ -56,8 +57,8 @@ export default function HistoryPage(c: Ctx) {
             <span className="field-l"><CalendarDays size={13} aria-hidden="true" />Date Range</span>
             <span className="sel static"><CalendarDays size={15} aria-hidden="true" />{fmtShortDT(from)} <span>→</span> {fmtShortDT(new Date(end))}<ChevronDown size={15} aria-hidden="true" /></span>
           </div>
-          <Select className="grow" label="Device" icon={Wifi} value={c.isLive ? deviceId : "Main Drainage Sensor"} onChange={() => {}} options={[c.isLive ? deviceId : "Main Drainage Sensor"]} />
-          <Select label="Status" icon={Filter} value={status} onChange={v => { setStatus(v); setPg(0); }} options={["All Status", "Normal", "Warning", "Critical", "Unknown"]} />
+          <Select className="grow" label="Device" icon={Wifi} value={c.deviceId} onChange={c.setDeviceId} options={c.devices.map(d => d.id)} />
+          <Select label="Status" icon={Filter} value={status} onChange={v => { setStatus(v); setPg(0); }} options={["All Status", "Normal", "Warning", "Critical", "No Data"]} />
           <button className="btn outline" onClick={c.refresh}><RefreshCw size={15} aria-hidden="true" />Refresh</button>
           <button className="btn primary" onClick={exportCsv}><Download size={15} aria-hidden="true" />Export CSV</button>
         </div>
@@ -79,7 +80,7 @@ export default function HistoryPage(c: Ctx) {
             <tr key={m.id}>
               <td className="nw">{fmtFull(m.timestamp)}</td>
               <td className="mono">{m.level ?? "—"}</td>
-              <td><span className="st"><Dot s={m.state} />{cap(m.state)}</span></td>
+              <td><span className="st"><Dot s={m.state} />{stateLabel(m.state)}</span></td>
               <td><span className="st">{m.sensorOk ? <><CircleCheck size={16} className="ok" aria-hidden="true" />Yes</> : <><AlertTriangle size={16} className="bad" aria-hidden="true" />No</>}</span></td>
               <td className="mono">{m.seq ?? "—"}</td>
             </tr>))}

@@ -29,8 +29,12 @@ export function assess({ status, fetchedAt, backendDown, nowMs }: AssessInput): 
   const base = { isCurrent: false, validAgeSec };
   if (backendDown || elapsed > OFFLINE_TIMEOUT_SEC) return { ...base, condition: "backend_down" };
   if (!status.online) return { ...base, condition: "offline" };
-  if (status.state === "UNKNOWN" || status.last_valid_at === null || status.level_cm === null) return { ...base, condition: "no_data" };
+  if (status.state === "NO_DATA" && (status.last_valid_at === null || status.level_cm === null)) {
+    return { ...base, condition: "no_data" };
+  }
   if (!status.latest_sensor_ok) return { ...base, condition: "sensor_fault" };
-  if (validAgeSec !== null && validAgeSec > OFFLINE_TIMEOUT_SEC) return { ...base, condition: "stale" };
+  if (status.state === "NO_DATA" || (validAgeSec !== null && validAgeSec > OFFLINE_TIMEOUT_SEC)) {
+    return { ...base, condition: "stale" };
+  }
   return { condition: "current", isCurrent: true, validAgeSec };
 }
