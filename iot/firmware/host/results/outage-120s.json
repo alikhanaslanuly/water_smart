@@ -1,0 +1,46 @@
+{
+  "source": "simulation: firmware logic on a computer, not an ESP32",
+  "finished_at": "2026-12-23T19:59:24+00:00",
+  "interval_ms": 5000,
+  "outage_s": 120.0,
+  "before_s": 25.0,
+  "after_s": 25.0,
+  "runs": [
+    {
+      "repeat": 1,
+      "device_id": "host-1223195634-r1",
+      "session_id": "ea724a0c",
+      "generated": 35,
+      "stored_unique": 35,
+      "missing": [],
+      "unexpected": [],
+      "duplicates_in_db": 0,
+      "delivery_pct": 100.0,
+      "device_log": "stored 35 duplicates 0 rejected 0 failures 0 left 0 dropped 0"
+    },
+    {
+      "repeat": 2,
+      "device_id": "host-1223195634-r2",
+      "session_id": "89397bec",
+      "generated": 34,
+      "stored_unique": 34,
+      "missing": [],
+      "unexpected": [],
+      "duplicates_in_db": 0,
+      "delivery_pct": 100.0,
+      "device_log": "stored 34 duplicates 0 rejected 0 failures 0 left 0 dropped 0"
+    },
+    {
+      "repeat": 3,
+      "device_id": "host-1223195634-r3",
+      "session_id": "37d12d56",
+      "generated": 34,
+      "stored_unique": 34,
+      "missing": [],
+      "unexpected": [],
+      "duplicates_in_db": 0,
+      "delivery_pct": 100.0,
+      "device_log": "stored 34 duplicates 0 rejected 0 failures 0 left 0 dropped 0"
+    }
+  ]
+}
