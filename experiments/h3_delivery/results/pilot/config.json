@@ -1,0 +1,18 @@
+{
+  "started_at": "2026-12-22T18:27:44+00:00",
+  "batch": "0a44e5",
+  "loss": [
+    0,
+    30
+  ],
+  "outage": [
+    120
+  ],
+  "repeats": 3,
+  "duration": 480,
+  "interval": 5,
+  "outage_at": 120,
+  "grace": 120,
+  "seed": 1,
+  "api_url": "http://localhost:8080"
+}
