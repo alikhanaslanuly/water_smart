@@ -77,3 +77,33 @@ H-02 (layout reduces errors), H-03 (MAE ≤ 1 cm), H-04 (15 s timeout), H-05 (li
 | Procedures for responding to warnings and maintaining equipment | **Out of scope** |
 
 Out-of-scope items are stated explicitly so that results are not presented as readiness for a real facility.
+
+## 8. Water quality: planned method (next stage)
+
+Source: section 9.5 of the report. **Not implemented and not measured:** no water-quality sensor is selected, wired or calibrated. The section answers the remark of the supervisor with a method and an empty template. Readings would only compare laboratory samples. They do not certify that water is suitable for any use.
+
+| Parameter | Candidate sensor | Unit | Calibration |
+| --- | --- | --- | --- |
+| pH | Glass electrode with an analogue board | pH | Buffer solutions 7.00 and 4.00 or 10.01; rinse between samples |
+| Turbidity | Optical analogue module | NTU after calibration, otherwise volts, "uncalibrated" | Reference standard, for example formazin; affected by light and bubbles |
+| TDS | Analogue conductivity module | ppm (mg/L) | Standard solution, temperature compensation; report the conversion factor |
+| Water temperature | Waterproof digital probe, DS18B20 type | °C | Comparison with a reference thermometer |
+| EC, optional | Conductivity probe | µS/cm | Standard solution; not independent of TDS |
+
+**Integration.** The same path as the level: ESP32, API, a separate table, a card labelled "indicative". The values do not change NORMAL, WARNING or CRITICAL. The contract has to be revised by all three owners first. Analogue outputs may exceed 3.3 V and need a divider. On the ESP32 only ADC1 pins are used, because ADC2 does not work together with Wi-Fi.
+
+**Procedure**
+
+1. At least three samples from documented places, the same container and volume. Record ID, place, date and time.
+2. Calibrate before the first sample and check again after the last one.
+3. The same depth, stirring and waiting time; rinse the probes between samples. Read pH and EC one after another, they disturb each other.
+4. Three readings per parameter. Keep raw values and report outliers.
+5. Average the three readings and compare the samples.
+
+| Sample | Place | pH | Turbidity, NTU | TDS, ppm | Temperature, °C | EC, µS/cm |
+| --- | --- | --- | --- | --- | --- | --- |
+| S-01 | *to be recorded* | – | – | – | – | – |
+| S-02 | *to be recorded* | – | – | – | – | – |
+| S-03 | *to be recorded* | – | – | – | – | – |
+
+Three readings show repeatability but do not support statistical conclusions. A value is compared with a limit only if the standard for that water use is cited.
