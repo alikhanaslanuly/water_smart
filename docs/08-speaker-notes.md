@@ -41,12 +41,12 @@ Critically, alert states, trend ETA forecasts, and simulated pump decisions are 
 
 ### [3:45 – 4:25] Slide 6 — Sensor & 25 cm Test Stand (Alikhan, 40 s)
 "I am responsible for the hardware layer and test stand. We compared three ultrasonic sensors by blind zone, power supply, and `3.3 V` compatibility with ESP32. Our primary candidate for the compact 25-centimeter vessel is `A02YYUW`, which has a 3-centimeter blind zone and UART output; our fallback is `JSN-SR04T V3.0` with a voltage divider on `ECHO`.  
-Water level is computed as calibrated mounting height minus measured air gap, and all stand runs are saved in a shared CSV format `data/stand/run_01.csv`. At this stage, physical calibration runs and sensor MAE are **not measured yet** — they are our next immediate hardware step."
+Water level is computed as calibrated mounting height minus measured air gap, and all stand runs are saved in a shared CSV format `data/stand/run_01.csv`. At this stage, physical calibration runs and sensor MAE are **not measured yet** — they are our next immediate hardware step. The firmware compiles and its logic passed three simulated 2-minute outages; the run on a real board is still ahead."
 
 ### [4:25 – 5:25] Slide 7 & Slide 8 — Experimental Results & Feedback Closure (Nursultan, 60 s)
 "We apply strict scientific reporting: we present only numbers backed by saved repository files and explicitly mark anything not yet measured.  
-Physical filter evaluation H1 and delivery evaluation H3 are **not measured yet** — both are scheduled in the active sprint.  
-However, our **H2 early-warning pilot on simulation data** is complete and reproducible in one command (`experiments/h2_early_warning/`): we locked a 60-second forecast horizon before running, tuned linear trend and Holt smoothing on 8 training recordings, and evaluated on 10 disjoint test recordings.  
+Physical filter evaluation H1 is **not measured yet**: the scripts are ready, we wait for the sensor. The H3 delivery pilot in simulation is done: with **30%** packet loss and with a 2-minute outage the buffer delivered **100%** of readings with zero duplicates; without the buffer it was **86.8%** and **75%**.  
+Our **H2 early-warning pilot on simulation data** is complete and reproducible in one command (`experiments/h2_early_warning/`): we locked a 60-second forecast horizon before running, tuned linear trend and Holt smoothing on 8 training recordings, and evaluated on 10 disjoint test recordings.  
 On this simulation pilot, the simple `15 cm` threshold achieved **67.0 s** mean lead time with **20%** false alarms and **0%** misses; linear trend and Holt gave **69.0 s** and **71.0 s** lead time, but doubled false alarms to **40%**. Our honest takeaway is that the `15 cm` threshold is not worse than trend methods, so ETA forecasting remains an advisory indicator.  
 We also added GitHub Actions CI, verified `360 px` and WCAG 2.2 AA contrast (52 pairs), and prepared a concise outreach letter and 8 open questions for our drainage operator interview after January 5."
 
