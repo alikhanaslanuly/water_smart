@@ -19,15 +19,20 @@ A laboratory-scale prototype in which a water-level sensor (ESP32, or a reproduc
 | Mukhidinov Nursultan | Frontend and UX, stakeholder materials |
 | Shyryn Tutkyshbayeva | Supervisor |
 
-## Scope and current status (Pre-Defense 1, 24 October 2026)
+## Scope and current status (December 2026)
 
 | Area | Status |
 | --- | --- |
-| Analysis and design documents (`docs/`) | Done for Pre-Defense 1 |
-| Architecture diagrams with editable sources (`docs/diagrams/`) | Done |
-| Frontend (`frontend/`) | Five views; demo data by default, live mode against API contract v1.1 with `last_valid_at` (DIP-26); verified against a mock API only |
-| Go API, PostgreSQL migrations, simulator, ESP32 firmware | Planned (DIP-16…21) |
-| Hardware calibration, field tests | Not started; physical pump control is out of scope (simulated only) |
+| Analysis and design documents (`docs/`) | Done for Pre-Defense 1, contract part updated in December |
+| REST contract v1.1 (`api/openapi.yaml`) | Done |
+| Go API with PostgreSQL (`backend/`) | Implemented; VT-03, VT-04 and VT-05 run on PostgreSQL |
+| Simulator (`iot/simulator/`) | Implemented; eight scenarios, demo script, CSV export |
+| Docker Compose | Database, API, interface; simulator as a separate profile |
+| Simulated pump | Implemented in the API; a physical pump is out of scope |
+| Frontend (`frontend/`) | Five views; the state of the API connection is described in [frontend/README.md](frontend/README.md) |
+| H3 delivery pilot (`experiments/h3_delivery/`) | Pilot on simulated devices |
+| ESP32 firmware | Planned |
+| Sensor calibration, field tests | Not part of this version |
 
 Out of scope: certified early-warning operation, flood prevention in real infrastructure, unsupervised pump control, production-grade security, city-wide coverage.
 
@@ -57,7 +62,35 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 - YouTrack: `https://siitwura.youtrack.cloud/`
 - Submission tags: `pre-defense-1` (24 Oct 2026)
 
-## Run the available part (frontend prototype)
+## Run
+
+Docker with Compose 2.23.1 or newer is needed (any current Docker Desktop).
+
+```bash
+docker compose up --build
+```
+
+| Address | What it is |
+| --- | --- |
+| http://localhost:5173 | Interface |
+| http://localhost:8080/health | API |
+
+A phone in the same network opens `http://<computer address>:5173`. An ESP32 sends to `http://<computer address>:8080`.
+
+**Simulated device instead of the ESP32:**
+
+```bash
+docker compose --profile simulator up --build   # everything plus a device with a normal level
+docker compose run --rm simulator demo          # or, in a second terminal: demo steps, next one by Enter
+```
+
+Run only one of them at a time: both use the device `esp32-001`.
+
+**Stop:** `docker compose down`. Add `-v` to delete the stored measurements as well.
+
+The default keys are placeholders for a local demonstration. To change them, copy `.env.example` to `.env`. If port 8080 or 5173 is busy, set `API_PORT` or `WEB_PORT`.
+
+**Interface only, for frontend development:**
 
 ```bash
 cd frontend
@@ -66,7 +99,7 @@ npm run dev        # http://localhost:5173, mock data unless VITE_API_BASE_URL i
 npm test           # contract, freshness, contrast and accessibility tests
 ```
 
-Setup, run and test instructions for the backend, simulator and firmware will be added when the code is available.
+**Tests and details:** [backend/README.md](backend/README.md), [iot/simulator/README.md](iot/simulator/README.md), [experiments/h3_delivery/README.md](experiments/h3_delivery/README.md), [frontend/README.md](frontend/README.md).
 
 ## Workflow
 
