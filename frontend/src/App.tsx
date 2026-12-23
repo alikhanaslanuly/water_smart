@@ -255,11 +255,11 @@ export default function App() {
               ))}
             </nav>
           </div>
+          <span className={`mode ${!demoActive && condition !== "backend_down" ? "live" : ""}`}>
+            <i className={`dot ${demoActive ? "blue" : condition === "backend_down" ? "red" : "green pulse"}`} aria-hidden="true" />
+            {modeLabel}
+          </span>
           <div className="top-r">
-            <span className={`mode ${!demoActive && condition !== "backend_down" ? "live" : ""}`}>
-              <i className={`dot ${demoActive ? "blue" : condition === "backend_down" ? "red" : "green pulse"}`} aria-hidden="true" />
-              {modeLabel}
-            </span>
             <span className="onl">
               <i className={`dot ${online === null ? "gray" : online ? "green pulse" : "red"}`} aria-hidden="true" />
               {online === null ? "Unknown" : online ? "Online" : "Offline"}
