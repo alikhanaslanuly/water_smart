@@ -13,7 +13,7 @@ Alternatives are compared by **integration overhead and requirement fit**, not b
 | **ADR-03 Transport** | HTTP REST/JSON | MQTT publish/subscribe | WebSocket | HTTP: repeatable POST and status-code tests with one local device. MQTT suits broker-based fleets; WebSocket suits push UI but is unnecessary for uploads [T20] |
 | **ADR-04 Controller** | ESP32 (Wi-Fi) | Arduino Uno R3 + Wi-Fi module | Raspberry Pi Pico W | ESP32: integrated Wi-Fi. Uno R3 needs an added connection path; Pico W is viable. Board revision and IO levels must be checked [T1–T3] |
 | **ADR-05 Frontend** | React + TypeScript | Vue + TypeScript | Angular | Preserves the existing component concept and typed API responses. Vue and Angular both support typed apps; no performance advantage is claimed [T9–T11] |
-| **ADR-06 Sensor** | Ultrasonic family (exact module unselected) | Contact-type sensor | Discrete float switch | Ultrasonic distance supports continuous level history. Final model, rating, blind zone and calibration need hardware evidence |
+| **ADR-06 Sensor** | Ultrasonic, A02YYUW recommended | Contact-type sensor | Discrete float switch | Ultrasonic distance supports continuous level history. Models are compared in [12](12-hardware.md); calibration needs hardware evidence |
 
 ## 2. Decision record details
 
@@ -28,23 +28,23 @@ Alternatives are compared by **integration overhead and requirement fit**, not b
 - A time-series extension becomes relevant only after real retention and query-volume measurements.
 
 ### ADR-03 · REST over local Wi-Fi
-- **Status:** implemented for the API and the simulator; the firmware is separate work (DIP-20).
+- **Status:** implemented for the API, the simulator and the [firmware](../iot/firmware/README.md) (DIP-20). The firmware has not run on a real board yet.
 - One packet carries identity, units, sensor flag, sequence and time.
 - Retry policy, authentication, request size and duplicate handling must be tested.
 - For any public network, transport encryption and stronger device identity are required.
 
 ### ADR-04 · ESP32
-- **Status:** hardware specifications defined; exact board/sensor still **unverified**.
+- **Status:** pins, wiring and voltage levels are defined in [12](12-hardware.md#3-wiring); the bought board is still **unverified**.
 - **Interview input (E-03 Q1–Q2):** ESP32 is suitable for an educational project; confirm exact board, power requirements and sensor compatibility; ESP32 uses 3.3 V logic, so the sensor output voltage must be checked.
 - A classic ESP32 datasheet describes integrated 2.4 GHz Wi-Fi [T1]; pinout, power and sensor voltage compatibility of the purchased module must be established before wiring.
 
 ### ADR-05 · React with TypeScript
-- **Status:** five views implemented as a local prototype on mock data (see [08-ux-prototype.md](08-ux-prototype.md)); not yet connected to the API.
+- **Status:** five views connected to API v1.1, mock data only in the demo mode (see [08-ux-prototype.md](08-ux-prototype.md)).
 - Planned typed components: `StatusBadge`, `TankGauge`, `LevelChart`, `EventsTable`, `DeviceStatus`, `ThresholdForm`.
 - Compile-time typing cannot guarantee live JSON is correct → runtime error states are essential.
 
 ### ADR-06 · Ultrasonic sensing
-- **Status:** candidate sensing principle.
+- **Status:** A02YYUW recommended after a comparison of three models, JSN-SR04T V3.0 as the spare: [12](12-hardware.md#1-choice-of-the-sensor). Final when the part is bought and measured (DIP-31).
 - **Interview input (E-03 Q2):** consider minimum measurement distance, mounting position and interference from the water surface or surroundings.
 - Water height is **not** the distance reported by the transducer:
 
