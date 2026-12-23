@@ -4,10 +4,10 @@ import {
   FileText, Filter, RefreshCw, Sigma, TrendingUp, Wifi
 } from "lucide-react";
 import type { Ctx, Measurement } from "../types/telemetry";
-import { toCsv } from "../services/api";
+import { deviceId, toCsv } from "../services/api";
 import { Dot } from "../components/StatusBadge";
 import { LevelChart } from "../components/LevelChart";
-import { Card, DateStamp, Kpi, Pager, Select, Title } from "../ui";
+import { Card, DateStamp, Kpi, Notice, Pager, Select, Title } from "../ui";
 import { RANGES, cap, fmtFull, fmtShortDT, rangeHours } from "../format";
 
 export default function HistoryPage(c: Ctx) {
@@ -43,11 +43,12 @@ export default function HistoryPage(c: Ctx) {
   return (
     <>
       <Title right={<DateStamp now={c.now} />}>History</Title>
+      {c.historyNote && <Notice>History unavailable ({c.historyNote.replace(/\.$/, "")}). Data shown may be out of date.</Notice>}
       <Card className="filters">
         <div className="filter-row">
           <label className="field wide"><span className="field-l"><CalendarDays size={15} />Date Range</span>
             <span className="sel static"><CalendarDays size={16} />{fmtShortDT(from)} <span>→</span> {fmtShortDT(new Date(end))}<ChevronDown size={16} /></span></label>
-          <Select label="Device" icon={Wifi} value="Main Drainage Sensor" onChange={() => {}} options={["Main Drainage Sensor"]} />
+          <Select label="Device" icon={Wifi} value={c.isLive ? deviceId : "Main Drainage Sensor"} onChange={() => {}} options={[c.isLive ? deviceId : "Main Drainage Sensor"]} />
           <Select label="Status" icon={Filter} value={status} onChange={v => { setStatus(v); setPg(0); }} options={["All Status", "Normal", "Warning", "Critical", "Unknown"]} />
           <button className="btn outline" onClick={c.refresh}><RefreshCw size={16} />Refresh</button>
           <button className="btn primary" onClick={exportCsv}><Download size={16} />Export CSV</button>
@@ -56,7 +57,7 @@ export default function HistoryPage(c: Ctx) {
       <div className="kpis four">
         <Kpi icon={Droplet} label="Minimum Water Level" value={<>{min?.level ?? "—"} cm</>} sub={min && fmtShortDT(min.timestamp)} />
         <Kpi icon={TrendingUp} tone="red" label="Maximum Water Level" value={<>{max?.level ?? "—"} cm</>} sub={max && fmtShortDT(max.timestamp)} />
-        <Kpi icon={Sigma} label="Average Water Level" value={<>{Math.round(avg)} cm</>} />
+        <Kpi icon={Sigma} label="Average Water Level" value={valid.length ? <>{Math.round(avg)} cm</> : <>—</>} />
         <Kpi icon={FileText} label="Total Readings" value={rows.length} sub="In selected period" />
       </div>
       <Card title="Water Level Over Time" icon={TrendingUp} action={<Select label="" ariaLabel="Time range" value={range} onChange={v => { setRange(v); setPg(0); }} options={RANGES} />}>
@@ -70,7 +71,7 @@ export default function HistoryPage(c: Ctx) {
             <tr key={m.id}><td>{fmtFull(m.timestamp)}</td><td>{m.level ?? "—"}</td>
               <td><span className="st"><Dot s={m.state} />{cap(m.state)}</span></td>
               <td><span className="st">{m.sensorOk ? <><CircleCheck size={17} className="ok" />Yes</> : <><AlertTriangle size={16} className="bad" />No</>}</span></td>
-              <td>{m.seq}</td></tr>))}
+              <td>{m.seq ?? "—"}</td></tr>))}
             {!page.length && <tr><td colSpan={5} className="empty">No readings match the selected filters.</td></tr>}
           </tbody></table></div>
         <Pager pg={pg} pages={pages} setPg={setPg} total={sorted.length} />

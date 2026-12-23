@@ -56,7 +56,7 @@ Statements below are taken from the answers; the team decisions that implement t
 | ID | What can be established now | Requirement implication |
 | --- | --- | --- |
 | V-01 Project records | Shared plan: 5 s reporting default, 15 s offline timeout, 15/20 cm demonstration thresholds (proposed settings, not field-derived safety limits). | FR-01, FR-04, FR-09 |
-| V-02 Interface prototype | Five React + TypeScript views running locally on Vite (`localhost:5173`) with mock data; not yet connected to the Go API. See [08-ux-prototype.md](08-ux-prototype.md). | FR-06–FR-08, UC-01–UC-05 |
+| V-02 Interface prototype | Five React + TypeScript views running locally on Vite (`localhost:5173`); mock data by default. Since DIP-26 the UI can read the Go API contract v1.1 (status, history, events, thresholds, `last_valid_at`); it has been checked only against a mock API, not against the Go service. See [08-ux-prototype.md](08-ux-prototype.md). | FR-06–FR-08, UC-01–UC-05 |
 | V-03 Research | Ten scholarly publications (S1–S10), see [03-literature-review.md](03-literature-review.md). | FR-02, FR-10, NFR-02 |
 | V-04 Standards and product docs | Official sources for WCAG 2.2, ThingSpeak licensing, Blynk connection status, Grafana no-data handling (T4–T8, T12). | NFR-07, NFR-09 |
 | V-05 Team responsibility plan | Named areas and task allocation DIP-1–DIP-30, see [10-project-management-and-risks.md](10-project-management-and-risks.md). | NFR-11 |

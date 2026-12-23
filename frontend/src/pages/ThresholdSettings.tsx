@@ -7,14 +7,14 @@ import {
 } from "recharts";
 import type { ConfigChange, Ctx, Measurement, Thresholds } from "../types/telemetry";
 import { CRIT_DEFAULT, WARN_DEFAULT } from "../data";
-import { Card, Title } from "../ui";
+import { Card, Notice, Title } from "../ui";
 import { fmtShortDT, xTick } from "../format";
 
-function ThresholdField({ id, label, value, unit, hint, err, onChange }: { id: string; label: string; value: string; unit: string; hint: string; err: string | null; onChange: (v: string) => void }) {
+function ThresholdField({ id, label, value, unit, hint, err, onChange, readOnly = false }: { id: string; label: string; value: string; unit: string; hint: string; err: string | null; onChange: (v: string) => void; readOnly?: boolean }) {
   return (
     <div className="sf">
       <label htmlFor={id}>{label}</label>
-      <div className={`num ${err ? "err" : ""}`}><input id={id} inputMode="decimal" value={value} onChange={e => onChange(e.target.value)} aria-invalid={!!err} aria-describedby={`${id}-hint`} /><span>{unit}</span></div>
+      <div className={`num ${err ? "err" : ""}`}><input id={id} inputMode="decimal" value={value} readOnly={readOnly} onChange={e => onChange(e.target.value)} aria-invalid={!!err} aria-describedby={`${id}-hint`} /><span>{unit}</span></div>
       <p id={`${id}-hint`} className={err ? "hint bad" : "hint"}><Info size={15} />{err ?? hint}</p>
     </div>
   );
@@ -23,44 +23,78 @@ function ThresholdField({ id, label, value, unit, hint, err, onChange }: { id: s
 export default function SettingsPage(c: Ctx) {
   const [draft, setDraft] = useState({ warning: String(c.saved.warning), critical: String(c.saved.critical), timeout: String(c.saved.offlineTimeout), trend: c.saved.trendEnabled as boolean });
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [adminKey, setAdminKey] = useState("");
+  const [busy, setBusy] = useState(false);
   const w = Number(draft.warning), k = Number(draft.critical), t = Number(draft.timeout);
   const eW = draft.warning.trim() === "" || !(w > 0) ? "Must be a positive value greater than 0." : null;
   const eK = draft.critical.trim() === "" || !(k > 0) ? "Must be a positive value." : !eW && k <= w ? "Must be greater than the warning threshold." : null;
   const eT = draft.timeout.trim() === "" || !(t > 0) ? "Must be a positive value." : null;
-  const valid = !eW && !eK && !eT;
+  const valid = !eW && !eK && (c.isLive || !eT);
+  const canSave = valid && !busy && (!c.isLive || (c.thresholdsKnown && adminKey.trim() !== ""));
   const previewW = valid ? w : c.saved.warning, previewK = valid ? k : c.saved.critical;
   const inRangeData: Measurement[] = c.measurements;
-  const save = () => {
-    if (!valid) { setMsg({ ok: false, text: "Fix the highlighted fields before saving." }); return; }
-    const next: Thresholds = { warning: w, critical: k, offlineTimeout: t, trendEnabled: draft.trend };
+  const logChanges = (next: Thresholds, by: string) => {
     const now = new Date().toISOString();
     const log: ConfigChange[] = [];
-    const add = (parameter: string, o: string, n: string) => o !== n && log.push({ id: Date.now() + log.length, timestamp: now, parameter, oldValue: o, newValue: n, by: "User" });
-    add("Warning Threshold", `${c.saved.warning} cm`, `${w} cm`);
-    add("Critical Threshold", `${c.saved.critical} cm`, `${k} cm`);
-    add("Offline Timeout", `${c.saved.offlineTimeout} s`, `${t} s`);
-    add("Trend Estimation", c.saved.trendEnabled ? "Enabled" : "Disabled", draft.trend ? "Enabled" : "Disabled");
-    c.setSaved(next);
-    try { localStorage.setItem("drainage-thresholds", JSON.stringify(next)); } catch { /* ignore */ }
+    const add = (parameter: string, o: string, n: string) => o !== n && log.push({ id: Date.now() + log.length, timestamp: now, parameter, oldValue: o, newValue: n, by });
+    add("Warning Threshold", `${c.saved.warning} cm`, `${next.warning} cm`);
+    add("Critical Threshold", `${c.saved.critical} cm`, `${next.critical} cm`);
+    if (!c.isLive) {
+      add("Offline Timeout", `${c.saved.offlineTimeout} s`, `${next.offlineTimeout} s`);
+      add("Trend Estimation", c.saved.trendEnabled ? "Enabled" : "Disabled", next.trendEnabled ? "Enabled" : "Disabled");
+    }
     c.setChanges((p: ConfigChange[]) => [...log.reverse(), ...p].slice(0, 8));
-    setMsg({ ok: true, text: log.length ? "Saved locally (demo mode — not sent to a device)." : "No changes to save." });
+    return log.length;
   };
-  const reset = () => { setDraft({ warning: String(WARN_DEFAULT), critical: String(CRIT_DEFAULT), timeout: "15", trend: true }); setMsg(null); };
+  const save = async () => {
+    if (!valid) { setMsg({ ok: false, text: "Fix the highlighted fields before saving." }); return; }
+    if (c.isLive) {
+      if (w === c.saved.warning && k === c.saved.critical) { setMsg({ ok: true, text: "No changes to save." }); return; }
+      setBusy(true);
+      try {
+        await c.saveLiveThresholds(w, k, adminKey.trim());
+        logChanges({ ...c.saved, warning: w, critical: k }, "Admin");
+        setMsg({ ok: true, text: "Saved on the server." });
+      } catch (e) {
+        setMsg({ ok: false, text: e instanceof Error ? e.message : "Threshold update failed. Saved values are unchanged." });
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    const next: Thresholds = { warning: w, critical: k, offlineTimeout: t, trendEnabled: draft.trend };
+    const count = logChanges(next, "User");
+    c.setSaved(next);
+    try { localStorage.setItem("drainage-thresholds", JSON.stringify(next)); } catch { void 0; }
+    setMsg({ ok: true, text: count ? "Saved locally (demo mode — not sent to a device)." : "No changes to save." });
+  };
+  const reset = () => {
+    setDraft(c.isLive
+      ? { warning: String(c.saved.warning), critical: String(c.saved.critical), timeout: "15", trend: true }
+      : { warning: String(WARN_DEFAULT), critical: String(CRIT_DEFAULT), timeout: "15", trend: true });
+    setMsg(null);
+  };
   return (
     <>
       <Title sub="Configure water level thresholds and system parameters. These settings are used to monitor water levels and trigger alerts.">Threshold Settings</Title>
+      {c.isLive && !c.thresholdsKnown && <Notice>Current thresholds have not been received from the server, so they cannot be edited yet.</Notice>}
       <div className="grid-set">
         <Card title="Threshold Configuration" icon={Settings} className="form">
           <ThresholdField id="th-warning" label="Warning Threshold" value={draft.warning} onChange={v => { setDraft({ ...draft, warning: v }); setMsg(null); }} unit="cm" hint="Must be a positive value greater than 0." err={eW} />
           <ThresholdField id="th-critical" label="Critical Threshold" value={draft.critical} onChange={v => { setDraft({ ...draft, critical: v }); setMsg(null); }} unit="cm" hint="Must be a positive value and greater than the warning threshold." err={eK} />
-          <ThresholdField id="th-timeout" label="Offline Timeout" value={draft.timeout} onChange={v => { setDraft({ ...draft, timeout: v }); setMsg(null); }} unit="s" hint="Time in seconds before a device is considered offline. Must be a positive value." err={eT} />
+          <ThresholdField id="th-timeout" label="Offline Timeout" value={draft.timeout} readOnly={c.isLive} onChange={v => { setDraft({ ...draft, timeout: v }); setMsg(null); }} unit="s" hint={c.isLive ? "Fixed by the server configuration (15 s) and not editable here." : "Time in seconds before a device is considered offline. Must be a positive value."} err={c.isLive ? null : eT} />
           <div className="sf"><label>Trend Estimation</label>
-            <button className="toggle-row" role="switch" aria-checked={draft.trend} onClick={() => setDraft({ ...draft, trend: !draft.trend })}>
+            <button className="toggle-row" role="switch" aria-checked={draft.trend} disabled={c.isLive} onClick={() => setDraft({ ...draft, trend: !draft.trend })}>
               <span className={`tog ${draft.trend ? "on" : ""}`}><i /></span>Enable trend estimation</button>
-            <p className="hint ind">Use recent water level data to estimate time to critical level.</p></div>
+            <p className="hint ind">{c.isLive ? "Controlled by the server; the estimate is shown only when the server provides one." : "Use recent water level data to estimate time to critical level."}</p></div>
+          {c.isLive && (
+            <div className="sf"><label htmlFor="th-key">Admin key</label>
+              <div className="num"><input id="th-key" type="password" autoComplete="off" value={adminKey} onChange={e => { setAdminKey(e.target.value); setMsg(null); }} aria-describedby="th-key-hint" /></div>
+              <p id="th-key-hint" className="hint"><Info size={15} />Required to change thresholds. Kept in memory only and sent as X-API-Key.</p></div>
+          )}
           {msg && <div className={`msg ${msg.ok ? "ok" : "bad"}`} role="status">{msg.text}</div>}
           <div className="actions">
-            <button className="btn primary lg" onClick={save} disabled={!valid}><Save size={18} />Save Changes</button>
+            <button className="btn primary lg" onClick={save} disabled={!canSave}><Save size={18} />{busy ? "Saving…" : "Save Changes"}</button>
             <button className="btn outline lg" onClick={reset}><RotateCcw size={18} />Reset to Default</button>
           </div>
         </Card>

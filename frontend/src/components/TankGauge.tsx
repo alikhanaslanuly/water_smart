@@ -1,6 +1,4 @@
 import type { DrainState } from "../types/telemetry";
-
-/** Vertical tank gauge: fill height = water level, with dashed warning / critical marks. */
 export function TankGauge({
   level, warn, crit, state, max = 100, height = 220
 }: { level: number | null; warn: number; crit: number; state: DrainState; max?: number; height?: number }) {

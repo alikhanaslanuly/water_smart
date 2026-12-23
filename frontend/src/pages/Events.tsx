@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, ChevronRight, FileText, Info, PieChart, Search } from "lucide-react";
 import type { Ctx, DrainEvent } from "../types/telemetry";
 import { StatusBadge } from "../components/StatusBadge";
-import { Card, DateStamp, Kpi, Pager, Select, Title } from "../ui";
+import { Card, DateStamp, Kpi, Notice, Pager, Select, Title } from "../ui";
 import { fmtFull, fmtShortDT } from "../format";
 
 export default function EventsPage(c: Ctx) {
@@ -13,7 +13,8 @@ export default function EventsPage(c: Ctx) {
   const all: DrainEvent[] = c.events;
   const total = all.length;
   const count = (f: (e: DrainEvent) => boolean) => all.filter(f).length;
-  const pct = (n: number) => `${(n / total * 100).toFixed(1)}% of total`;
+  const share = (n: number) => (total ? n / total * 100 : 0);
+  const pct = (n: number) => `${share(n).toFixed(1)}% of total`;
   const nW = count(e => e.severity === "WARNING"), nC = count(e => e.severity === "CRITICAL"), nK = count(e => e.type === "Connectivity");
   const rows = all.filter(e => (sev === "All Severities" || e.severity === sev.toUpperCase()) && (type === "All Types" || e.type === type) &&
     (!q || `${e.device} ${e.description} ${e.type}`.toLowerCase().includes(q.toLowerCase())));
@@ -24,6 +25,7 @@ export default function EventsPage(c: Ctx) {
   return (
     <>
       <Title right={<DateStamp now={c.now} />}>Events</Title>
+      {c.eventsNote && <Notice>Events unavailable ({c.eventsNote.replace(/\.$/, "")}). Data shown may be out of date.</Notice>}
       <div className="kpis four">
         <Kpi icon={FileText} label="Total Events" value={total} sub="Last 24 hours" />
         <Kpi icon={AlertTriangle} tone="orange" label="Warning Events" value={nW} sub={pct(nW)} />
@@ -50,6 +52,7 @@ export default function EventsPage(c: Ctx) {
         </Card>
         <div className="stack">
           <Card title="Active Alerts" icon={AlertTriangle} action={<button className="link" onClick={() => { setSev("All Severities"); setPg(0); }}>View All</button>}>
+            {!alerts.length && <p className="muted">No active alerts.</p>}
             {alerts.map(a => (
               <div className="alert-card" key={a.id}>
                 <div><StatusBadge kind={a.severity.toLowerCase()}>{a.severity}</StatusBadge><b>{a.device}</b><span className="muted">{fmtShortDT(a.timestamp)}</span><p>{a.description}</p></div>
@@ -57,7 +60,7 @@ export default function EventsPage(c: Ctx) {
               </div>))}
           </Card>
           <Card title="Event Type Breakdown" icon={PieChart}>
-            {types.map(t => { const n = count(e => e.type === t); const p = n / total * 100; return (
+            {types.map(t => { const n = count(e => e.type === t); const p = share(n); return (
               <div className="bd" key={t}><span>{t} Events</span><b>{n}</b><span className="bar"><i style={{ width: `${p}%` }} /></span><span className="muted">{p.toFixed(1)}%</span></div>); })}
           </Card>
         </div>
