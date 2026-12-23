@@ -1,0 +1,99 @@
+{
+  "source": "pilot, simulation",
+  "horizon_sec": 60.0,
+  "warning_cm": 15.0,
+  "critical_cm": 20.0,
+  "train_runs": [
+    "train_01_steady_rise",
+    "train_02_rainstorm_fast",
+    "train_03_accel_storm",
+    "train_04_noisy_rise",
+    "train_05_normal_flat",
+    "train_06_sub_warning",
+    "train_07_false_rise",
+    "train_08_warn_bump"
+  ],
+  "test_runs": [
+    "test_01_steady_rise",
+    "test_02_rainstorm_fast",
+    "test_03_accel_storm",
+    "test_04_step_rise",
+    "test_05_noisy_rise",
+    "test_06_normal_flat",
+    "test_07_sub_warning",
+    "test_08_brief_spike",
+    "test_09_false_rise",
+    "test_10_warn_bump"
+  ],
+  "results": [
+    {
+      "method": "threshold_only",
+      "params": {},
+      "positive_runs": 5,
+      "negative_runs": 5,
+      "hits": 5,
+      "misses": 0,
+      "false_alarms": 1,
+      "miss_rate": 0.0,
+      "false_alarm_rate": 0.2,
+      "mean_lead_time_sec": 67.0,
+      "median_lead_time_sec": 70.0,
+      "lead_times_sec": [
+        45.0,
+        55.0,
+        70.0,
+        75.0,
+        90.0
+      ]
+    },
+    {
+      "method": "linear_trend",
+      "params": {
+        "window": 6,
+        "min_slope": 0.03,
+        "confirm_k": 2
+      },
+      "positive_runs": 5,
+      "negative_runs": 5,
+      "hits": 5,
+      "misses": 0,
+      "false_alarms": 2,
+      "miss_rate": 0.0,
+      "false_alarm_rate": 0.4,
+      "mean_lead_time_sec": 69.0,
+      "median_lead_time_sec": 70.0,
+      "lead_times_sec": [
+        55.0,
+        55.0,
+        70.0,
+        75.0,
+        90.0
+      ]
+    },
+    {
+      "method": "holt",
+      "params": {
+        "alpha": 0.3,
+        "beta": 0.4,
+        "min_slope": 0.03,
+        "confirm_k": 2
+      },
+      "positive_runs": 5,
+      "negative_runs": 5,
+      "hits": 5,
+      "misses": 0,
+      "false_alarms": 2,
+      "miss_rate": 0.0,
+      "false_alarm_rate": 0.4,
+      "mean_lead_time_sec": 71.0,
+      "median_lead_time_sec": 70.0,
+      "lead_times_sec": [
+        55.0,
+        65.0,
+        70.0,
+        75.0,
+        90.0
+      ]
+    }
+  ]
+}
