@@ -31,14 +31,16 @@ A laboratory-scale prototype in which a water-level sensor (ESP32, or a reproduc
 | Simulated pump | Implemented in the API; a physical pump is out of scope |
 | Frontend (`frontend/`) | Five views; the state of the API connection is described in [frontend/README.md](frontend/README.md) |
 | H3 delivery pilot (`experiments/h3_delivery/`) | Pilot on simulated devices |
-| ESP32 firmware | Planned |
-| Sensor calibration, field tests | Not part of this version |
+| ESP32 firmware (`iot/firmware/`) | Compiles, logic tested on a computer against the real API; **not yet run on a board** |
+| Sensor and wiring | A02YYUW recommended, drawings ready; not yet bought |
+| Stand recordings, calibration, H1 (`data/stand/`, `experiments/h1_filters/`) | Scripts ready, **not measured** |
+| Field tests | Not part of this version |
 
 Out of scope: certified early-warning operation, flood prevention in real infrastructure, unsupervised pump control, production-grade security, city-wide coverage.
 
 ## Technologies
 
-Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ultrasonic sensor (exact module to be selected) · React + TypeScript (Vite) · Docker Compose. Alternatives and reasons: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
+Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ultrasonic sensor (A02YYUW recommended) · React + TypeScript (Vite) · Docker Compose. Alternatives and reasons: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
 
 ## Documentation
 
@@ -56,6 +58,8 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 10 | [Project management and risks](docs/10-project-management-and-risks.md) |
 | 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
 | 12 | [Operator interview and evidence audit](docs/12-operator-interview-and-evidence-audit.md) |
+| — | [Evidence log: tasks, pull requests, commits](docs/11-evidence-log.md) |
+| — | [Hardware: sensor, wiring, geometry](docs/12-hardware.md) |
 
 ## Project links
 
@@ -99,7 +103,7 @@ npm run dev        # http://localhost:5173, mock data unless VITE_API_BASE_URL i
 npm test           # contract, freshness, contrast and accessibility tests
 ```
 
-**Tests and details:** [backend/README.md](backend/README.md), [iot/simulator/README.md](iot/simulator/README.md), [experiments/h3_delivery/README.md](experiments/h3_delivery/README.md), [frontend/README.md](frontend/README.md).
+**Tests and details:** [backend/README.md](backend/README.md), [iot/simulator/README.md](iot/simulator/README.md), [iot/firmware/README.md](iot/firmware/README.md), [experiments/h1_filters/README.md](experiments/h1_filters/README.md), [experiments/h3_delivery/README.md](experiments/h3_delivery/README.md), [frontend/README.md](frontend/README.md).
 
 ## Workflow
 
