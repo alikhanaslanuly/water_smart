@@ -1,0 +1,35 @@
+@startuml
+!include arch-style.iuml
+left to right direction
+skinparam nodesep 25
+skinparam ranksep 45
+package "Device layer (Alikhan)" {
+  [Sensor driver\nmedian of 5] as sd
+  [Buffer and sender\n720 records, retry] as bs
+}
+package "Go API (Bekarys)" {
+  [HTTP handlers,\nkey check, validation] as h
+  [Ingest service:\ndeduplication, state,\nevents, pump] as st
+  [Freshness check\nonce a second] as fr
+  [Trend estimator] as tr
+  [Archive and explanation\n(planned)] as ar #white;line.dashed
+  [Repository\n(SQL, migrations)] as rp
+}
+package "Interface (Nursultan)" {
+  [React views (5)] as ui
+  [API client with\nruntime checks] as ac
+}
+database "PostgreSQL" as db
+sd --> bs
+bs --> h : POST /measurements
+ui --> ac
+ac --> h : GET every 2 s,\nPUT /thresholds
+h --> st
+h --> tr
+h ..> ar
+st --> rp
+fr --> rp
+tr --> rp
+ar ..> rp
+rp --> db
+@enduml

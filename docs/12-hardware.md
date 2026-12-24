@@ -14,13 +14,13 @@ Status on 24 Dec 2026: **sensor compared and recommended, not yet bought or meas
 | Signal level at the ESP32 | 3.3 V when supplied with 3.3 V, *check by measurement* | 5 V when supplied with 5 V, **divider needed** | 3.3 V when supplied with 3.3 V, *check by measurement* |
 | Protection | IP67 [H1] | only the probe is waterproof, the board is not [H4] | IP67 [H2] |
 | Stated accuracy | not on the page, *check* | not on the page, *check* | ±1 cm [H3] |
-| Price and stock in Kazakhstan | *not checked* | *not checked* | *not checked* |
+| Price and stock, 25 Dec 2026 | US$15.90, not found in Kazakhstan, by mail 20 to 40 working days [P3] | 3,433 to 4,497 ₸, in stock [P1], [P2]; check the version | *not checked* |
 
 HC-SR04 is not considered: it is not waterproof.
 
 **Recommendation: A02YYUW.** The blind zone decides. The vessel is only 25 cm deep, and with a blind zone of 3 cm the sensor hangs 35 cm above the bottom. The other two need 55 and 60 cm and therefore a wider vessel. It also works from 3.3 V, so no voltage divider is needed.
 
-**If it is not in stock**, take JSN-SR04T V3.0. The firmware supports all three, only the build target, the wiring and the geometry change. ADR-06 in [05](05-technology-comparison.md) becomes final when the part is bought.
+**It is not in stock** in the shops of Kazakhstan that we checked on 25 Dec 2026. Mail from the maker takes 20 to 40 working days, so the first stand uses JSN-SR04T and A02YYUW is an optional upgrade. **For the first stand** take JSN-SR04T, 55 cm above the bottom, with the divider on ECHO. The firmware supports all three, only the build target, the wiring and the geometry change. ADR-06 in [05](05-technology-comparison.md) becomes final when the part is bought.
 
 ## 2. Geometry of the stand
 
@@ -110,17 +110,36 @@ This answers the committee remark about 3.3 V logic. **Do it with the sensor out
 
 **Safety:** electronics stay above the water and beside the vessel. Power comes only from USB. Wires are changed only with USB unplugged.
 
-## 5. Parts
+## 5. Parts and prices
 
 | Part | Quantity | Note |
 | --- | ---: | --- |
 | ESP32 DevKit with ESP32-WROOM-32 | 1 | USB cable that carries data |
-| A02YYUW, or a replacement from section 1 | 1 | |
+| JSN-SR04T for the first stand; A02YYUW later if it is bought | 1 | |
 | Resistors 10 kΩ and 18 kΩ | 1 each | only for JSN-SR04T |
 | Breadboard and wires | 1 set | |
 | Vessel at least 25 cm deep, width from section 2 | 1 | smooth walls |
 | Ruler, 30 cm or longer | 1 | fixed inside the vessel, zero at the bottom |
 | Holder for the sensor | 1 | must not move between runs |
+
+**Prices, 25 Dec 2026.** They change every day, check them before buying. Delivery inside Kazakhstan is not included.
+
+| Item | Price, ₸ | Source |
+| --- | ---: | --- |
+| ESP32 board, WROOM-32, USB Type-C | 2,300 | [P1] |
+| JSN-SR04T, waterproof probe | 4,497 | [P1]; 3,433 at [P2] |
+| Breadboard 900, wire set 750, ten female-male wires 175, ten resistors 200 | 2,025 | [P4] |
+| Power supply 5 V, 2 A | 1,600 | [P4] |
+| DS18B20, sealed | 1,500 | [P4], upper price |
+| Vessel, ruler, holder | 5,000 | estimate |
+| **First stand** | **16,922** | |
+| Optional: A02YYUW, US$15.90 at 459.23 ₸/US$ | 7,302 | [P3] |
+| Optional: its delivery | 5,000 | estimate |
+| Optional: language model API (FR-17) | 5,000 | cap set by the team |
+| **All items** | **34,224** | |
+| **Limit with the risk reserve of 10,030 ₸** ([13](13-project-plan.md#4-risks-in-numbers)) | **44,254** | |
+
+The final list with receipts replaces this table after the purchase. It is also the evidence for H-06 in [02](02-evidence-of-relevance.md#4-hypotheses-to-be-validated).
 
 ## 6. Limits
 
@@ -139,3 +158,10 @@ Read on 23 Dec 2026.
 - [H5] LaskaKit, JSN-SR04T 3.0 sheet: https://www.laskakit.cz/user/related_files/jsn-sr04t-3_0-2.pdf
 - [H6] Espressif, ESP32 datasheet: https://documentation.espressif.com/esp32_datasheet_en.html
 - [H7] DFRobot, A02YYUW, UART output and RX pin: https://wiki.dfrobot.com/sen0311/docs/21651
+
+Prices, read on 25 Dec 2026:
+
+- [P1] Kaspi.kz: [ESP32-WROOM-32 Dev Board](https://kaspi.kz/shop/p/esp32-wroom-32-dev-board-ch340c-type-c--153803475/), [JSN-SR04T (1019)](https://kaspi.kz/shop/p/datchik-rasstojanija-arduparts-kz-jsn-sr04t-1019--130690336/)
+- [P2] RadioMart.kz, Karaganda: [JSN-SR04T](https://radiomart.kz/datchiki/1963-jsn-sr04t-ultrozvukovoj-datchik-rasstoyaniya-s-vodozasshitoj-9031803400.html)
+- [P3] DFRobot: [A02YYUW](https://www.dfrobot.com/product-1935.html), [shipping policy](https://www.dfrobot.com/shipping)
+- [P4] Ampermarket.kz, takes no orders until 7 Jan 2027: [breadboard](https://ampermarket.kz/breadboards/breadboard-830-pin/), [wire set](https://ampermarket.kz/wires/65-wires-set/), [female-male wires](https://ampermarket.kz/wires/mama-papa-20cm/), [resistors](https://ampermarket.kz/details/resistors/perm/resistors-025w-1/), [power supply](https://ampermarket.kz/supplies/power/dc-5v-2a/), [DS18B20](https://ampermarket.kz/sensors/climate/ds18b20/)

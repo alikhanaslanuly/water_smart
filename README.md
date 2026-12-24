@@ -40,7 +40,7 @@ Out of scope: certified early-warning operation, flood prevention in real infras
 
 ## Technologies
 
-Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ultrasonic sensor (A02YYUW recommended) · React + TypeScript (Vite) · Docker Compose. Alternatives and reasons: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
+Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ultrasonic sensor (JSN-SR04T for the first stand, A02YYUW as an upgrade) · React + TypeScript (Vite) · Docker Compose. Alternatives and reasons: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
 
 ## Documentation
 
@@ -58,13 +58,15 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 10 | [Project management and risks](docs/10-project-management-and-risks.md) |
 | 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
 | 12 | [Operator interview and evidence audit](docs/12-operator-interview-and-evidence-audit.md) |
+| 13 | [Project plan: effort, sprints, risks, supervisor feedback](docs/13-project-plan.md) |
+| — | [AI use log](docs/ai-log.md) |
 | — | [Evidence log: tasks, pull requests, commits](docs/11-evidence-log.md) |
-| — | [Hardware: sensor, wiring, geometry](docs/12-hardware.md) |
+| — | [Hardware: sensor, wiring, geometry, prices](docs/12-hardware.md) |
 
 ## Project links
 
 - YouTrack: `https://siitwura.youtrack.cloud/`
-- Submission tags: `pre-defense-1` (24 Oct 2026)
+- Submission tags: `pre-defense-1` (24 Oct 2026), `prob-period-1`
 
 ## Run
 
@@ -103,7 +105,7 @@ npm run dev        # http://localhost:5173, mock data unless VITE_API_BASE_URL i
 npm test           # contract, freshness, contrast and accessibility tests
 ```
 
-**Tests and details:** [backend/README.md](backend/README.md), [iot/simulator/README.md](iot/simulator/README.md), [iot/firmware/README.md](iot/firmware/README.md), [experiments/h1_filters/README.md](experiments/h1_filters/README.md), [experiments/h3_delivery/README.md](experiments/h3_delivery/README.md), [frontend/README.md](frontend/README.md).
+**Tests and details:** [backend/README.md](backend/README.md), [iot/simulator/README.md](iot/simulator/README.md), [iot/firmware/README.md](iot/firmware/README.md), [experiments/h1_filters/README.md](experiments/h1_filters/README.md), [experiments/h3_delivery/README.md](experiments/h3_delivery/README.md), [experiments/archive_baseline/README.md](experiments/archive_baseline/README.md), [frontend/README.md](frontend/README.md).
 
 ## Workflow
 

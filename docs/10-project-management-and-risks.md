@@ -138,6 +138,8 @@ P = probability, I = impact (L/M/H).
 | R-13 | Bibliographic error / unsupported claims | M | M | Check DOI links; each member can explain their sources | All |
 | R-14 | Late integration breaks presentation | H | H | Fixed demo scope; content freeze; fallback screenshots/video | All |
 
+**Update, 24 Dec 2026.** Probability, impact in hours and tenge, expected loss, triggers and the new risks R-15 to R-17 are in [13, section 4](13-project-plan.md#4-risks-in-numbers). Where the two tables differ, 13 is newer. R-10 is closed by the feedback record in [13, section 6](13-project-plan.md#6-supervisor-feedback).
+
 ## 7. Git requirements checklist
 
 - [ ] README with title, problem, users, team, scope, status, stack, links

@@ -1,0 +1,22 @@
+@startuml
+!include arch-style.iuml
+node "Test stand" {
+  node "ESP32 board" as esp {
+    artifact "firmware" as fw
+  }
+  rectangle "Level sensor" as s
+  s --> esp : UART or\ntrig/echo
+}
+node "Laptop, Docker Compose" as pc {
+  node "web (nginx) :5173" as web
+  node "api (Go) :8080" as api
+  node "db (PostgreSQL 16)" as db
+  node "simulator (profile)" as sim #white;line.dashed
+}
+node "Browser: PC or phone" as br
+esp --> api : Wi-Fi, HTTP JSON
+br --> web : HTTP
+web --> api : /backend/*
+api --> db : SQL
+sim ..> api
+@enduml

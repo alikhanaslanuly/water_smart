@@ -95,6 +95,7 @@ jobs:
           - experiments/h1_filters
           - experiments/h2_early_warning
           - experiments/h3_delivery
+          - experiments/archive_baseline
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

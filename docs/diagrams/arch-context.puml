@@ -1,0 +1,14 @@
+@startuml
+!include arch-style.iuml
+actor "Operator" as op
+actor "Administrator" as ad
+rectangle "ESP32 node with level sensor\n(or Python simulator)" as dev
+rectangle "**Smart Drainage System**\nGo API, PostgreSQL,\nReact dashboard" as sys #DCE8F3
+rectangle "Kazhydromet archive\n(files, planned)" as kz #white;line.dashed
+rectangle "Language model\n(optional, planned)" as llm #white;line.dashed
+op --> sys : level,\nhistory, events
+ad --> sys : thresholds\n(admin key)
+sys <-- dev : HTTP JSON every 5 s\n(device key)
+sys ..> llm : computed\nfacts
+sys <.. kz : import\nwith source
+@enduml

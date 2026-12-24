@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="790.625px" preserveAspectRatio="none" style="width:1517px;height:790px;" version="1.1" viewBox="0 0 1517 790" width="1517.0833px" zoomAndPan="magnify"><defs/><g><!--MD5=[2cc82a649eb3f02d5011013367e10065]
+class devices--><rect fill="#F5F8FB" height="314.1508" id="devices" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="313.9583" x="69.8958" y="320.8333"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="89.375" x="182.1875" y="360.6578">devices</text><line style="stroke: #444444; stroke-width: 3.4375;" x1="72.1875" x2="381.5625" y1="380.1168" y2="380.1168"/><ellipse cx="95.1042" cy="405.3251" fill="#000000" rx="6.875" ry="6.875" style="stroke: #000000; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="22.9167" x="113.4375" y="417.6495">id</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="130.625" x="143.2292" y="417.6495">: text «PK»</text><line style="stroke: #444444; stroke-width: 2.2916666666666665;" x1="72.1875" x2="381.5625" y1="434.8169" y2="434.8169"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="286.4583" x="83.6458" y="472.3497">name, online, pump_on</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="146.6667" x="83.6458" y="508.7164">last_seen_at</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="148.9583" x="83.6458" y="545.0832">last_valid_at</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="231.4583" x="83.6458" y="581.45">last_valid_level_cm</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="208.5417" x="83.6458" y="617.8168">last_known_state</text><!--MD5=[ad945fa80849438c17bc13ff1c9b27ad]
+class thresholds--><rect fill="#F5F8FB" height="205.0505" id="thresholds" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="323.125" x="637.0833" y="18.3333"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="128.3333" x="734.4792" y="58.1578">thresholds</text><line style="stroke: #444444; stroke-width: 3.4375;" x1="639.375" x2="957.9167" y1="77.6168" y2="77.6168"/><ellipse cx="662.2917" cy="102.8251" fill="#000000" rx="6.875" ry="6.875" style="stroke: #000000; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="116.875" x="680.625" y="115.1495">device_id</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="804.375" y="115.1495">«PK, FK»</text><line style="stroke: #444444; stroke-width: 2.2916666666666665;" x1="639.375" x2="957.9167" y1="132.3169" y2="132.3169"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="295.625" x="650.8333" y="169.8497">warning_cm, critical_cm</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="137.5" x="650.8333" y="206.2164">updated_at</text><!--MD5=[2fe4e8e02765b4a52db52281e3b9af58]
+class measurements--><rect fill="#F5F8FB" height="350.5176" id="measurements" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="442.2917" x="577.5" y="302.5"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="176.4583" x="710.4167" y="342.3244">measurements</text><line style="stroke: #444444; stroke-width: 3.4375;" x1="579.7917" x2="1017.5" y1="361.7834" y2="361.7834"/><ellipse cx="602.7083" cy="386.9918" fill="#000000" rx="6.875" ry="6.875" style="stroke: #000000; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="22.9167" x="621.0417" y="399.3162">id</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="153.5417" x="650.8333" y="399.3162">: bigint «PK»</text><line style="stroke: #444444; stroke-width: 2.2916666666666665;" x1="579.7917" x2="1017.5" y1="416.4836" y2="416.4836"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="183.3333" x="591.25" y="454.0163">device_id «FK»</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="178.75" x="591.25" y="490.3831">session_id, seq</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="355.2083" x="591.25" y="526.7499">level_cm, raw_level_cm, valid</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="309.375" x="591.25" y="563.1167">measured_at, received_at</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="148.9583" x="591.25" y="599.4834">recorded_at</text><text fill="#000000" font-family="Carlito" font-size="29.7917" font-style="italic" lengthAdjust="spacingAndGlyphs" textLength="414.7917" x="591.25" y="635.8502">unique (device_id, session_id, seq)</text><!--MD5=[3835c41c6c66614013ee4625906c7097]
+class events--><rect fill="#F5F8FB" height="277.784" id="events" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="334.5833" x="1157.2917" y="488.125"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="77.9167" x="1285.625" y="527.9494">events</text><line style="stroke: #444444; stroke-width: 3.4375;" x1="1159.5833" x2="1489.5833" y1="547.4084" y2="547.4084"/><ellipse cx="1182.5" cy="572.6168" fill="#000000" rx="6.875" ry="6.875" style="stroke: #000000; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="22.9167" x="1200.8333" y="584.9412">id</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="153.5417" x="1230.625" y="584.9412">: bigint «PK»</text><line style="stroke: #444444; stroke-width: 2.2916666666666665;" x1="1159.5833" x2="1489.5833" y1="602.1086" y2="602.1086"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="183.3333" x="1171.0417" y="639.6413">device_id «FK»</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="270.4167" x="1171.0417" y="676.0081">measurement_id «FK»</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="307.0833" x="1171.0417" y="712.3749">type, from_state, to_state</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="268.125" x="1171.0417" y="748.7417">level_cm, occurred_at</text><!--MD5=[008f66d37f8bf249b6ecb4b9786116b1]
+class al--><rect fill="#FFFFFF" height="205.0505" id="al" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" width="426.25" x="13.75" y="36.6667"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="293.3333" x="80.2083" y="76.4911">archive_levels (planned)</text><line style="stroke: #444444; stroke-width: 3.4375;" x1="16.0417" x2="437.7083" y1="95.9501" y2="95.9501"/><ellipse cx="38.9583" cy="121.1584" fill="#000000" rx="6.875" ry="6.875" style="stroke: #000000; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="297.9167" x="57.2917" y="133.4829">post_code, observed_at</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="64.1667" x="362.0833" y="133.4829">«PK»</text><line style="stroke: #444444; stroke-width: 2.2916666666666665;" x1="16.0417" x2="437.7083" y1="150.6502" y2="150.6502"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="307.0833" x="27.5" y="188.183">river, level_cm, discharge</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="245.2083" x="27.5" y="224.5498">source, imported_at</text><!--MD5=[4ff9759785deeac7efa5a2af9ace2082]
+link devices to thresholds--><path d="M400.3312,425.4937 C400.3312,425.4937 508.75,425.4937 508.75,425.4937 C508.75,425.4937 508.75,129.4792 508.75,129.4792 C508.75,129.4792 620.6979,129.4792 620.6979,129.4792 " fill="none" id="devices-thresholds" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="627.5729" x2="627.5729" y1="120.3125" y2="138.6458"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="620.6979" x2="620.6979" y1="120.3125" y2="138.6458"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="618.4063" x2="636.7396" y1="129.4792" y2="129.4792"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="393.4562" x2="393.4562" y1="434.6604" y2="416.3271"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="400.3312" x2="400.3312" y1="434.6604" y2="416.3271"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="402.6229" x2="384.2896" y1="425.4937" y2="425.4937"/><!--MD5=[9182d1279a1a038b1295bc65ce34e021]
+link devices to measurements--><path d="M402.2104,530.1312 C402.2104,530.1312 558.3417,530.1312 558.3417,530.1312 " fill="none" id="devices-measurements" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="558.3417" x2="576.675" y1="530.1312" y2="516.3812"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="558.3417" x2="576.675" y1="530.1312" y2="543.8812"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="558.3417" x2="576.675" y1="530.1312" y2="530.1312"/><ellipse cx="544.5917" cy="530.1312" fill="none" rx="9.1667" ry="9.1667" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="393.0437" x2="393.0437" y1="539.2979" y2="520.9646"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="399.9187" x2="399.9187" y1="539.2979" y2="520.9646"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="402.2104" x2="383.8771" y1="530.1312" y2="530.1312"/><!--MD5=[aceaa174fe54a5938154eb986eab33e2]
+link devices to events--><path d="M226.875,653.7437 C226.875,653.7437 226.875,709.2708 226.875,709.2708 C226.875,709.2708 1138.9354,709.2708 1138.9354,709.2708 " fill="none" id="devices-events" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.9354" x2="1157.2688" y1="709.2708" y2="695.5208"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.9354" x2="1157.2688" y1="709.2708" y2="723.0208"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.9354" x2="1157.2688" y1="709.2708" y2="709.2708"/><ellipse cx="1125.1854" cy="709.2708" fill="none" rx="9.1667" ry="9.1667" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="217.7083" x2="236.0417" y1="644.5771" y2="644.5771"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="217.7083" x2="236.0417" y1="651.4521" y2="651.4521"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="226.875" x2="226.875" y1="653.7437" y2="635.4104"/><!--MD5=[74de192698fc20a563d29fbe67c336b3]
+link measurements to events--><path d="M1038.4917,570.625 C1038.4917,570.625 1138.5229,570.625 1138.5229,570.625 " fill="none" id="measurements-events" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.5229" x2="1156.8562" y1="570.625" y2="556.875"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.5229" x2="1156.8562" y1="570.625" y2="584.375"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1138.5229" x2="1156.8562" y1="570.625" y2="570.625"/><ellipse cx="1124.7729" cy="570.625" fill="none" rx="9.1667" ry="9.1667" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1045.3667" x2="1020.1583" y1="570.625" y2="570.625"/><ellipse cx="1045.3667" cy="570.625" fill="none" rx="9.1667" ry="9.1667" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><line style="stroke: #333333; stroke-width: 2.2916666666666665;" x1="1029.325" x2="1029.325" y1="579.7917" y2="561.4583"/><!--MD5=[5c007f60585f87bb002efd2866909cc6]
+@startuml
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype
+left to right direction
+skinparam ClassBackgroundColor #F5F8FB
+skinparam ClassBorderColor #444444
+skinparam linetype ortho
+hide circle
+hide methods
+entity devices {
+  * **id** : text <<PK>>
+  - -
+  name, online, pump_on
+  last_seen_at
+  last_valid_at
+  last_valid_level_cm
+  last_known_state
+}
+entity thresholds {
+  * **device_id** <<PK, FK>>
+  - -
+  warning_cm, critical_cm
+  updated_at
+}
+entity measurements {
+  * **id** : bigint <<PK>>
+  - -
+  device_id <<FK>>
+  session_id, seq
+  level_cm, raw_level_cm, valid
+  measured_at, received_at
+  recorded_at
+  //unique (device_id, session_id, seq)//
+}
+entity events {
+  * **id** : bigint <<PK>>
+  - -
+  device_id <<FK>>
+  measurement_id <<FK>>
+  type, from_state, to_state
+  level_cm, occurred_at
+}
+entity "archive_levels (planned)" as al #white;line.dashed {
+  * **post_code, observed_at** <<PK>>
+  - -
+  river, level_cm, discharge
+  source, imported_at
+}
+devices ||- -|| thresholds
+devices ||- -o{ measurements
+devices ||- -o{ events
+measurements |o- -o{ events
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

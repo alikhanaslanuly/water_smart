@@ -1,0 +1,52 @@
+@startuml
+!include arch-style.iuml
+left to right direction
+skinparam ClassBackgroundColor #F5F8FB
+skinparam ClassBorderColor #444444
+skinparam linetype ortho
+hide circle
+hide methods
+entity devices {
+  * **id** : text <<PK>>
+  --
+  name, online, pump_on
+  last_seen_at
+  last_valid_at
+  last_valid_level_cm
+  last_known_state
+}
+entity thresholds {
+  * **device_id** <<PK, FK>>
+  --
+  warning_cm, critical_cm
+  updated_at
+}
+entity measurements {
+  * **id** : bigint <<PK>>
+  --
+  device_id <<FK>>
+  session_id, seq
+  level_cm, raw_level_cm, valid
+  measured_at, received_at
+  recorded_at
+  //unique (device_id, session_id, seq)//
+}
+entity events {
+  * **id** : bigint <<PK>>
+  --
+  device_id <<FK>>
+  measurement_id <<FK>>
+  type, from_state, to_state
+  level_cm, occurred_at
+}
+entity "archive_levels (planned)" as al #white;line.dashed {
+  * **post_code, observed_at** <<PK>>
+  --
+  river, level_cm, discharge
+  source, imported_at
+}
+devices ||--|| thresholds
+devices ||--o{ measurements
+devices ||--o{ events
+measurements |o--o{ events
+@enduml

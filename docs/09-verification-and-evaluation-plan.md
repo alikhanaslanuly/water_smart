@@ -2,7 +2,7 @@
 
 Source: Unified Diploma Project Report, Section 9.
 
-All numbers are **planned acceptance limits**. No hardware calibration, end-to-end timing, delivery reconciliation or forecast-error results exist yet. A result will be reported only with its scenario, build identifier, sample count and raw evidence.
+The targets below are **planned acceptance limits**. No hardware calibration or end-to-end timing exists yet. Results marked "simulation" come from the simulator or from the firmware logic on a computer, not from a sensor.
 
 ## 1. Metrics and acceptance thresholds
 
@@ -10,11 +10,13 @@ All numbers are **planned acceptance limits**. No hardware calibration, end-to-e
 | --- | --- | --- | --- | --- |
 | Physical level MAE | `Σ │measured − ruler reference│ / 50` | 5 reference heights × 10 readings; fixed vessel and geometry | ≤ 1 cm (provisional) | Not measured |
 | End-to-end delay | `t_visible − t_generated` per matched sequence ID | ≥ 20 local runs; clock sync or shared logging boundary | ≤ 5 s; report mean/max | Not measured |
-| Delivery ratio (PDR) | `100% × unique stored seq IDs / unique generated seq IDs` | 1-hour run; 2-minute outage and recovery; flush grace period | ≥ 99% after recovery | Not measured |
+| Delivery ratio (PDR) | `100% × unique stored seq IDs / unique generated seq IDs` | 1-hour run; 2-minute outage and recovery; flush grace period | ≥ 99% after recovery | Pilot, simulation: 100% with the buffer, 75.0% without it, 2-minute outage ([H3](../experiments/h3_delivery/README.md)) |
 | Critical detection delay | `t_state_change_event − t_reference_crossing` | Step/ramp series, N = 5 s | ≤ 2 sampling intervals | Not measured |
-| API validation correctness | Expected responses / cases | ≥ 20 malformed, unauthorised, sensor-invalid packets | 100% match policy | Not measured |
+| API validation correctness | Expected responses / cases | ≥ 20 malformed, unauthorised, sensor-invalid packets | 100% match policy | Passed: 39 cases in `vt03_validation_test.go` |
 | Time-to-threshold error | `│ETA − actual remaining│ / actual remaining × 100%` | 3 rising series; invalid/non-rising cases test suppression | ≤ 20% in qualifying cases | Not measured |
 | Interface task success | Completed tasks / attempted tasks | 3–5 intended users or representatives; tasks: identify warning, identify offline, find history gap, reject invalid threshold | No numeric claim until study | Not measured |
+| Early warning (H2) | Lead time and false alarms on test recordings | 60 s horizon; 8 training and 10 test recordings | Longer lead than the 15 cm threshold without more false alarms | Pilot, simulation: threshold 67.0 s and 20%, linear 69.0 s and 40%, Holt 71.0 s and 40% |
+| Next-day archive forecast | MAE 24 hours ahead | Esil at Priishimskoye, 1,382 pairs | Better than "same as today" | 1.37 cm for "same as today", 2.02 cm for the trend ([archive_baseline](../experiments/archive_baseline/README.md)) |
 
 ## 2. Test levels
 
@@ -30,7 +32,13 @@ All numbers are **planned acceptance limits**. No hardware calibration, end-to-e
 
 ## 3. Requirement → test IDs
 
-See the traceability table in [06-requirements-specification.md](06-requirements-specification.md#4-traceability-requirement--component--test) (VT-01 … VT-17).
+See the traceability table in [06-requirements-specification.md](06-requirements-specification.md#4-traceability-requirement--component--test) (VT-01 … VT-20). Tests added on 24 Dec 2026, not started:
+
+| ID | Procedure | Pass condition |
+| --- | --- | --- |
+| VT-18 | Import the archive twice, open Live and Archive views, request the status before and after | 1,403 rows, no duplicates, source and unit visible, live state unchanged |
+| VT-19 | Give the explanation service a correct text, a text with a changed number and no answer | The changed number and the missing answer both give the template; the AI label is visible |
+| VT-20 | Calibrate by section 8, then open the water-quality card | Unit and calibration date are visible; alarms do not change |
 
 ## 4. Baseline comparisons
 

@@ -2,7 +2,7 @@
 
 Source: Unified Diploma Project Report, Section 6.
 
-All acceptance conditions below are **evaluation targets**, not reported test outcomes.
+All acceptance conditions below are **evaluation targets**. The state of each check is in [09, section 1](09-verification-and-evaluation-plan.md#1-metrics-and-acceptance-thresholds) and in section 6. FR-16 to FR-18 and NFR-12 were added on 24 Dec 2026 and are not implemented yet.
 
 ## 1. Functional requirements (MoSCoW)
 
@@ -23,6 +23,9 @@ All acceptance conditions below are **evaluation targets**, not reported test ou
 | FR-13 | Must | Buffer and retry failed uploads with session and sequence identification. | Two-minute outage: distinct `(session_id, seq)` pairs reconcile after reconnection without duplicates; a device reboot does not cause valid packets to be rejected. |
 | FR-14 | Must | Apply one versioned JSON/UTC API contract. | Device, backend, frontend examples and tests use the same schemas. |
 | FR-15 | Must (admin flow) | Reject invalid threshold edits and protect configuration update. | `critical > warning > 0`; failed/unauthorised edit does not change saved values. |
+| FR-16 | Should | Import and show the river archive apart from live data (ADR-07). | 1,403 rows imported once with post, unit and source; the screen says "Archive"; the live state does not change. |
+| FR-17 | Could | Explain archive statistics and events in plain words (ADR-08). | Every number of the text is present in the supplied facts; if a check fails, a template text is shown. |
+| FR-18 | Could | Show indicative water-quality readings ([09, section 8](09-verification-and-evaluation-plan.md#8-water-quality-planned-method-next-stage)). | Shown only after calibration, with unit and calibration date; no effect on alarms. |
 
 ## 2. Non-functional requirements
 
@@ -39,6 +42,7 @@ All acceptance conditions below are **evaluation targets**, not reported test ou
 | NFR-09 | Must | Safe unavailability semantics | Offline, invalid sensor sample, no history and backend outage have distinct messages. |
 | NFR-10 | Must (prototype env.) | Integrity and local-network safety | Authenticated writes with non-committed key; HTTP + `X-API-Key` confined to a trusted local network. |
 | NFR-11 | Should | Traceable development | Each accepted feature traced to DIP task, branch, review and test evidence. |
+| NFR-12 | Must for FR-17 | Safe use of a language model | The model has no access to alarm or pump logic; its text is labelled as AI-generated. |
 
 ## 3. Canonical state and time semantics
 
@@ -89,6 +93,9 @@ These thresholds are demonstration settings, **not** site-calibrated emergency l
 | NFR-04, NFR-05, NFR-10 | Compose; configuration; review | VT-15 clean start, key scan, trusted-network review |
 | NFR-06, NFR-11 | Test suites; CI; Git review | VT-16 execution logs, traceability inspection |
 | NFR-07, NFR-08 | Shared UI components and pages | VT-17 WCAG checks, responsive viewports |
+| FR-16 | Archive import, `archive_levels`, Live / Archive switch | VT-18 import, repeat import, labels, unchanged live state |
+| FR-17, NFR-12 | Explanation service behind the API | VT-19 numeric check, template fallback, AI label |
+| FR-18 | Water-quality card | VT-20 calibration record and card |
 
 Test definitions: [09-verification-and-evaluation-plan.md](09-verification-and-evaluation-plan.md).
 
@@ -105,6 +112,39 @@ Answers refer to the [interview records](evidence/interview-records-2026-10-21.m
 | FR-11 (simulated only; raised from Could to Must because the project title includes control) | E-02 Q4 |
 | FR-12, NFR-02 | E-03 Q3 |
 | FR-13, NFR-03 | E-03 Q4 |
+| FR-16, FR-17, NFR-12 | Decision of the team after collecting the Kazhydromet data, December 2026 |
+| FR-18 | Remark of the supervisor on water quality |
 | Test-related requirements (NFR-06, VT-01…VT-17) | E-03 Q5; E-02 Q5 |
 
 Parameters (5 s, 15 s, 1 cm, 15/20 cm, median of 5, MAE ≤ 1 cm) are team decisions, not respondent statements; see the evidence file.
+
+## 6. Status of the requirements, 24 Dec 2026
+
+T: covered by automated tests or a finished check. P: checked only in part or in simulation. N: not started.
+
+| Status | Requirements |
+| --- | --- |
+| T | FR-02, FR-03, FR-04, FR-05, FR-06, FR-07, FR-08, FR-09, FR-11, FR-14, FR-15, NFR-05, NFR-06, NFR-07, NFR-08, NFR-09, NFR-11 |
+| P | FR-01, FR-10, FR-12, FR-13, NFR-03, NFR-04, NFR-10 |
+| N | FR-16, FR-17, FR-18, NFR-01, NFR-02, NFR-12 |
+
+## 7. Prioritised product backlog
+
+Ordered by priority: Must items first, Could items are dropped first. Effort and weeks are in [13](13-project-plan.md).
+
+| ID | Item | Requirements | Priority | Owner | Task |
+| --- | --- | --- | --- | --- | --- |
+| PB-01 | Buy the sensor and ESP32, assemble the stand | FR-12 | Must | A | DIP-32 |
+| PB-02 | Run the firmware on the real board, three 2-minute outages | FR-01, FR-13, NFR-03 | Must | A | DIP-20 |
+| PB-03 | Calibration (50 readings), 10 filling runs, filter comparison H1 | FR-12, NFR-02 | Must | A | DIP-24 |
+| PB-04 | Clean-clone start and check of all five screens on the live API | NFR-04, FR-06 to FR-09 | Must | B | DIP-26 |
+| PB-05 | Measure end-to-end delay, at least 20 runs | NFR-01 | Must | B | DIP-28 |
+| PB-06 | Full delivery experiment H3, 10 repeats per condition | FR-13, NFR-03 | Must | B | DIP-25 |
+| PB-07 | Final report, slides, demo video and rehearsals | All | Must | A, B, N | DIP-22 |
+| PB-08 | Archive import, API endpoint and Live / Archive switch | FR-16 | Should | B, N | not started |
+| PB-09 | Early-warning experiment H2 on stand data and the March 2026 flood shape | FR-10 | Should | N | DIP-33 |
+| PB-10 | Usability sessions with 5–8 people and an operator interview | NFR-07, NFR-08 | Should | N | DIP-27, DIP-29 |
+| PB-11 | Explanation of archive data by a language model | FR-17, NFR-12 | Could | B, N | not started |
+| PB-12 | Indicative water-quality card (temperature, TDS) | FR-18 | Could | A | not started |
+
+A: Alikhan, B: Bekarys, N: Nursultan. "Not started" means that the card is created when the work starts.

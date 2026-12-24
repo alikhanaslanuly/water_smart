@@ -13,7 +13,9 @@ Alternatives are compared by **integration overhead and requirement fit**, not b
 | **ADR-03 Transport** | HTTP REST/JSON | MQTT publish/subscribe | WebSocket | HTTP: repeatable POST and status-code tests with one local device. MQTT suits broker-based fleets; WebSocket suits push UI but is unnecessary for uploads [T20] |
 | **ADR-04 Controller** | ESP32 (Wi-Fi) | Arduino Uno R3 + Wi-Fi module | Raspberry Pi Pico W | ESP32: integrated Wi-Fi. Uno R3 needs an added connection path; Pico W is viable. Board revision and IO levels must be checked [T1–T3] |
 | **ADR-05 Frontend** | React + TypeScript | Vue + TypeScript | Angular | Preserves the existing component concept and typed API responses. Vue and Angular both support typed apps; no performance advantage is claimed [T9–T11] |
-| **ADR-06 Sensor** | Ultrasonic, A02YYUW recommended | Contact-type sensor | Discrete float switch | Ultrasonic distance supports continuous level history. Models are compared in [12](12-hardware.md); calibration needs hardware evidence |
+| **ADR-06 Sensor** | Ultrasonic: JSN-SR04T for the first stand, A02YYUW as an upgrade | Contact-type sensor | Discrete float switch | Ultrasonic distance supports continuous level history. Models are compared in [12](12-hardware.md); calibration needs hardware evidence |
+| **ADR-07 Archive data** | Separate table and endpoint | One table with live measurements | Show the source files only | A river level can never be taken for the level in the vessel; costs one more table and endpoint |
+| **ADR-08 Explanation text** | Language model explains facts computed by the server, optional | Train our own model | Template text only | About 1,400 rows are not enough for training; the template stays as the fallback |
 
 ## 2. Decision record details
 
@@ -45,12 +47,26 @@ Alternatives are compared by **integration overhead and requirement fit**, not b
 
 ### ADR-06 · Ultrasonic sensing
 - **Status:** A02YYUW recommended after a comparison of three models, JSN-SR04T V3.0 as the spare: [12](12-hardware.md#1-choice-of-the-sensor). Final when the part is bought and measured (DIP-31).
+- **Update, 25 Dec 2026:** A02YYUW was not found in local shops and mail takes 20 to 40 working days, so the first stand uses JSN-SR04T. The cost is a blind zone of about 25 cm, a wider vessel and a voltage divider. Prices: [12, section 5](12-hardware.md#5-parts-and-prices).
 - **Interview input (E-03 Q2):** consider minimum measurement distance, mounting position and interference from the water surface or surroundings.
 - Water height is **not** the distance reported by the transducer:
 
   `measured level = calibrated reference height − measured air-gap distance`
 
 - Smoothing and range filtering must be evaluated against original readings; no sensor MAE is known yet.
+
+### ADR-07 · Archive data apart from live data
+- **Status:** proposed on 24 Dec 2026, not implemented. Supports FR-16, NFR-09.
+- Planned table `archive_levels` with the key `(post_code, observed_at)`, the source and the import time; planned endpoint `GET /api/v1/archive`.
+- Archive rows never reach the state service, so they cannot raise an alarm or make a device look online.
+- The source files stay outside the repository until their terms of use are confirmed (R-16).
+
+### ADR-08 · Language model as an optional explanation
+- **Status:** proposed on 24 Dec 2026, not implemented. Supports FR-17, NFR-12.
+- The server computes the facts, for example the largest rise and its date. The model only turns them into a short text.
+- Every number of the text is compared with the facts. If one does not match, or the service does not answer, the template text is shown.
+- The model has no access to thresholds, states or the pump. The text is labelled as AI-generated. The API key stays on the server.
+- Forecasts are not requested from the model. On the archive even a linear trend is worse than "same as today": [archive_baseline](../experiments/archive_baseline/README.md).
 
 ## 3. Integration consequences
 
