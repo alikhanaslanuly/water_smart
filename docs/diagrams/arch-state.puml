@@ -1,0 +1,20 @@
+@startuml
+!include arch-style.iuml
+skinparam StateBackgroundColor #F5F8FB
+skinparam StateBorderColor #444444
+hide empty description
+skinparam nodesep 40
+state "Reading is fresh and valid" as F {
+  state NORMAL
+  state WARNING
+  state CRITICAL
+  NORMAL -right-> WARNING : level >= 15
+  WARNING -right-> CRITICAL : level >= 20
+  WARNING -left-> NORMAL : level < 14
+  CRITICAL -left-> WARNING : level < 19
+}
+state "NO_DATA\npump INHIBITED" as N
+[*] --> N
+F --> N : no valid reading for 15 s
+N --> F : new valid reading\n(hysteresis continues)
+@enduml

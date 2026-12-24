@@ -12,6 +12,20 @@ The diagram set separates **scope** (context), **user goals** (use cases) and **
 
 The PNG/SVG files are generated from the `.dot` files (`dot -Tpng -Gdpi=150 <name>.dot -o ../assets/<name>.png`). The `.puml` files describe the same model in PlantUML notation. Diagrams are design artefacts, **not** screenshots of deployed components.
 
+**Current set, 24 Dec 2026.** It shows the current state of the code; dashed boxes are planned or optional.
+
+| Diagram | Editable source | Export | Implementation |
+| --- | --- | --- | --- |
+| System context | [`arch-context.puml`](diagrams/arch-context.puml) | [PNG](assets/arch-context.png) · [SVG](assets/arch-context.svg) | [01](01-project-proposal.md) |
+| Use cases | [`arch-use-case.puml`](diagrams/arch-use-case.puml) | [PNG](assets/arch-use-case.png) · [SVG](assets/arch-use-case.svg) | `frontend/src/pages`, `api/openapi.yaml` |
+| Components | [`arch-component.puml`](diagrams/arch-component.puml) | [PNG](assets/arch-component.png) · [SVG](assets/arch-component.svg) | `backend/internal`, `iot/firmware`, `frontend/src` |
+| Deployment | [`arch-deployment.puml`](diagrams/arch-deployment.puml) | [PNG](assets/arch-deployment.png) · [SVG](assets/arch-deployment.svg) | `docker-compose.yml` |
+| Water-level states | [`arch-state.puml`](diagrams/arch-state.puml) | [PNG](assets/arch-state.png) · [SVG](assets/arch-state.svg) | `backend/internal/domain/domain.go` |
+| Delivery and outage | [`arch-sequence.puml`](diagrams/arch-sequence.puml) | [PNG](assets/arch-sequence.png) · [SVG](assets/arch-sequence.svg) | `backend/internal/service`, `iot/firmware` |
+| Data model | [`arch-er.puml`](diagrams/arch-er.puml) | [PNG](assets/arch-er.png) · [SVG](assets/arch-er.svg) | `backend/migrations` |
+
+Export: `plantuml -tsvg -o ../assets docs/diagrams/arch-*.puml`.
+
 ## 1. Overall data path and ownership
 
 | Layer | Owner | Responsibility |

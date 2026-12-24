@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="912.0833px" preserveAspectRatio="none" style="width:1177px;height:912px;" version="1.1" viewBox="0 0 1177 912" width="1177.9167px" zoomAndPan="magnify"><defs/><g><!--MD5=[c85c3f7a8a2bade579e4fd3bd13e094e]
+entity op--><ellipse cx="515.625" cy="40.1042" fill="#FFFFFF" rx="18.3333" ry="18.3333" style="stroke: #333333; stroke-width: 3.4375;"/><path d="M515.625,58.4375 L515.625,120.3125 M485.8333,76.7708 L545.4167,76.7708 M515.625,120.3125 L485.8333,154.6875 M515.625,120.3125 L545.4167,154.6875 " fill="none" style="stroke: #333333; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="112.2917" x="459.4792" y="188.7828">Operator</text><!--MD5=[a2a1127a9e0c3d5a4af797120761d109]
+entity ad--><ellipse cx="774.5833" cy="40.1042" fill="#FFFFFF" rx="18.3333" ry="18.3333" style="stroke: #333333; stroke-width: 3.4375;"/><path d="M774.5833,58.4375 L774.5833,120.3125 M744.7917,76.7708 L804.375,76.7708 M774.5833,120.3125 L744.7917,154.6875 M774.5833,120.3125 L804.375,154.6875 " fill="none" style="stroke: #333333; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="169.5833" x="689.7917" y="188.7828">Administrator</text><!--MD5=[3d99d59a27ec55cd9b0b1490801f78bc]
+entity dev--><rect fill="#F5F8FB" height="118.5669" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="398.75" x="13.75" y="770"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="352.9167" x="36.6667" y="821.2828">ESP32 node with level sensor</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="261.25" x="36.6667" y="857.6495">(or Python simulator)</text><!--MD5=[ef2f3d6815c792d082a7c132eb1ade2f]
+entity sys--><rect fill="#DCE8F3" height="154.9337" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="336.875" x="475.5208" y="405.625"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="291.0417" x="498.4375" y="456.9078">Smart Drainage System</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="240.625" x="498.4375" y="493.2745">Go API, PostgreSQL,</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="203.9583" x="498.4375" y="529.6413">React dashboard</text><!--MD5=[a42cf7c7569c0de6cb7e5617c24d3ed8]
+entity kz--><rect fill="#FFFFFF" height="118.5669" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" width="302.5" x="492.7083" y="770"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="256.6667" x="515.625" y="821.2828">Kazhydromet archive</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="178.75" x="515.625" y="857.6495">(files, planned)</text><!--MD5=[363cc6da13d8bcdcb0851ce1cf6e8377]
+entity llm--><rect fill="#FFFFFF" height="118.5669" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" width="277.2917" x="876.5625" y="770"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="194.7917" x="899.4792" y="821.2828">Language model</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="231.4583" x="899.4792" y="857.6495">(optional, planned)</text><!--MD5=[c5ef27734c1baeac6adf36f35ea1d29f]
+link op to sys--><path d="M497.0167,197.9083 C491.7917,241.175 491.5167,293.2646 508.75,336.875 C517.2063,358.2792 530.4979,378.3771 545.5313,396.3896 " fill="none" id="op-&gt;sys" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="553.025,405.0521,546.4349,383.4653,545.5168,396.3964,532.5858,395.4784,553.025,405.0521" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="59.5833" x="562.6042" y="294.3091">level,</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="162.7083" x="511.0417" y="327.8784">history, events</text><!--MD5=[47eaa7ac622385f2b4d304cba8acfc64]
+link ad to sys--><path d="M743.6229,197.9771 C722.8375,257.0792 695.5437,334.6521 674.7812,393.6625 " fill="none" id="ad-&gt;sys" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="670.725,405.2125,686.1971,388.7799,674.5146,394.399,668.8955,382.7165,670.725,405.2125" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="116.875" x="725.3125" y="294.3091">thresholds</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="132.9167" x="717.2917" y="327.8784">(admin key)</text><!--MD5=[9b7208663439319fa265ae15a1d7bb5f]
+reverse link sys to dev--><path d="M482.9917,567.9208 C451.5729,586.6896 419.7646,607.7729 391.875,630.2083 C340.7479,671.2979 291.3396,727.4438 257.4917,769.3125 " fill="none" id="sys&lt;-dev" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="493.6021,561.6417,471.183,564.2499,483.7393,567.4742,480.515,580.0304,493.6021,561.6417" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="229.1667" x="394.1667" y="658.6841">HTTP JSON every 5 s</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="132.9167" x="442.2917" y="692.2534">(device key)</text><!--MD5=[b6ce1e2bedd649d5520fa78dcdb7a76a]
+link sys to llm--><path d="M726.3437,561.6188 C791.4958,621.5458 881.5354,704.3438 943.6854,761.5208 " fill="none" id="sys-&gt;llm" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="952.6458,769.7479,943.6579,749.0444,944.2074,761.9964,931.2555,762.5458,952.6458,769.7479" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="112.2917" x="875.4167" y="658.6841">computed</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="55" x="904.0625" y="692.2534">facts</text><!--MD5=[638c3ff52169dd45675d5f12e60c9f38]
+reverse link sys to kz--><path d="M643.9583,573.6729 C643.9583,635.3646 643.9583,716.1229 643.9583,769.7479 " fill="none" id="sys&lt;-kz" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="643.9583,561.6188,634.7917,582.2438,643.9583,573.0771,653.125,582.2438,643.9583,561.6188" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="75.625" x="673.75" y="658.6841">import</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="130.625" x="646.25" y="692.2534">with source</text><!--MD5=[703908e80d8b7305b234b142fa95689b]
+@startuml
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype
+actor "Operator" as op
+actor "Administrator" as ad
+rectangle "ESP32 node with level sensor\n(or Python simulator)" as dev
+rectangle "**Smart Drainage System**\nGo API, PostgreSQL,\nReact dashboard" as sys #DCE8F3
+rectangle "Kazhydromet archive\n(files, planned)" as kz #white;line.dashed
+rectangle "Language model\n(optional, planned)" as llm #white;line.dashed
+op - -> sys : level,\nhistory, events
+ad - -> sys : thresholds\n(admin key)
+sys <- - dev : HTTP JSON every 5 s\n(device key)
+sys ..> llm : computed\nfacts
+sys <.. kz : import\nwith source
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

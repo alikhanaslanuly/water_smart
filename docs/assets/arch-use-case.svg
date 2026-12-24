@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="884.5833px" preserveAspectRatio="none" style="width:2442px;height:884px;" version="1.1" viewBox="0 0 2442 884" width="2442.9167px" zoomAndPan="magnify"><defs/><g><!--MD5=[8184f5f287780590ef016a77c6023ce6]
+cluster Smart Drainage System--><rect fill="#F5F8FB" height="517.9167" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="2367.2917" x="50.4167" y="341.4583"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="291.0417" x="1088.5417" y="374.4078">Smart Drainage System</text><ellipse cx="231.1121" cy="478.0079" fill="#F5F8FB" rx="144.0288" ry="56.3412" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="201.6667" x="130.2788" y="472.8223">UC-01 View level</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="167.2917" x="147.4663" y="509.1891">and freshness</text><ellipse cx="632.3917" cy="478.3485" fill="#F5F8FB" rx="176.3501" ry="53.2444" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="265.8333" x="499.4751" y="477.9269">UC-02 Explore history</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="578.5376" y="514.2936">and gaps</text><ellipse cx="1051.4521" cy="477.9571" fill="#F5F8FB" rx="162.2854" ry="37.9571" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="252.0833" x="925.4104" y="488.1196">UC-03 Review events</text><ellipse cx="1468.791" cy="477.566" fill="#F5F8FB" rx="172.8535" ry="57.0452" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="240.625" x="1348.4785" y="471.3503">UC-04 Check device</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="215.4167" x="1361.0826" y="507.7171">and sensor health</text><ellipse cx="1886.5495" cy="478.1432" fill="#F5F8FB" rx="163.2161" ry="38.1432" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="254.375" x="1759.362" y="488.3058">UC-05 Set thresholds</text><ellipse cx="2254.8706" cy="477.5058" fill="#F5F8FB" rx="124.7664" ry="58.1308" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="167.2917" x="2171.2248" y="469.7323">UC-06 Submit</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="165" x="2172.3706" y="506.0991">measurement</text><ellipse cx="231.6947" cy="766.9046" fill="#F5F8FB" rx="136.5906" ry="54.1963" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="199.375" x="132.0072" y="764.9725">UC-07 View time</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="114.5833" x="174.4031" y="801.3393">to critical</text><ellipse cx="632.6375" cy="766.9224" fill="#FFFFFF" rx="178.8875" ry="56.5057" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="252.0833" x="506.5958" y="761.4946">UC-08 Compare with</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="213.125" x="526.075" y="797.8614">archive (planned)</text><ellipse cx="2071.2677" cy="767.0694" fill="#F5F8FB" rx="126.7885" ry="32.5902" style="stroke: #444444; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="169.5833" x="1986.476" y="777.2319">Check API key</text><!--MD5=[c85c3f7a8a2bade579e4fd3bd13e094e]
+entity op--><ellipse cx="760.8333" cy="58.4375" fill="#FFFFFF" rx="18.3333" ry="18.3333" style="stroke: #333333; stroke-width: 3.4375;"/><path d="M760.8333,76.7708 L760.8333,138.6458 M731.0417,95.1042 L790.625,95.1042 M760.8333,138.6458 L731.0417,173.0208 M760.8333,138.6458 L790.625,173.0208 " fill="none" style="stroke: #333333; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="112.2917" x="704.6875" y="207.1161">Operator</text><!--MD5=[a2a1127a9e0c3d5a4af797120761d109]
+entity ad--><ellipse cx="1661.4583" cy="58.4375" fill="#FFFFFF" rx="18.3333" ry="18.3333" style="stroke: #333333; stroke-width: 3.4375;"/><path d="M1661.4583,76.7708 L1661.4583,138.6458 M1631.6667,95.1042 L1691.25,95.1042 M1661.4583,138.6458 L1631.6667,173.0208 M1661.4583,138.6458 L1691.25,173.0208 " fill="none" style="stroke: #333333; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="169.5833" x="1576.6667" y="207.1161">Administrator</text><!--MD5=[3d99d59a27ec55cd9b0b1490801f78bc]
+entity dev--><ellipse cx="2255" cy="40.1042" fill="#FFFFFF" rx="18.3333" ry="18.3333" style="stroke: #333333; stroke-width: 3.4375;"/><path d="M2255,58.4375 L2255,120.3125 M2225.2083,76.7708 L2284.7917,76.7708 M2255,120.3125 L2225.2083,154.6875 M2255,120.3125 L2284.7917,154.6875 " fill="none" style="stroke: #333333; stroke-width: 3.4375;"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="98.5417" x="2197.7083" y="188.7828">Device /</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="114.5833" x="2197.7083" y="225.1495">simulator</text><!--MD5=[c6ac5ab5a04849d420339eddfabb8aab]
+link op to u1--><path d="M704.4354,156.0625 C634.3792,191.4229 512.1646,256.0708 414.7917,323.125 C373.3583,351.6562 329.9313,387.475 295.7396,417.1979 " fill="none" id="op-&gt;u1" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="286.3667,425.4021,307.9392,418.7654,295.0061,417.8753,295.8963,404.9422,286.3667,425.4021" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[76b3ab6ea695c5f2e68649bebecbe3af]
+link op to u3--><path d="M817.6438,196.0979 C875.7375,265.3979 964.3562,371.1125 1014.2687,430.6729 " fill="none" id="op-&gt;u3" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="1021.9458,439.8167,1015.7444,418.115,1014.5943,431.0275,1001.6818,429.8774,1021.9458,439.8167" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[ede3ddf92b92c5c58b00a23a949927a2]
+link op to u2--><path d="M728.4521,215.9438 C705.7187,277.4521 675.8583,358.2333 655.5313,413.2333 " fill="none" id="op-&gt;u2" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="651.3375,424.5771,667.076,408.3994,655.3033,413.8269,649.8757,402.0542,651.3375,424.5771" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[395080cfde9241599fcf74cb2e12a014]
+reverse link u4 to op--><path d="M1395.5792,416.2125 C1355.7958,385.825 1304.8292,349.7542 1255.8333,323.125 C1104.4917,240.8771 910.9604,175.0833 817.0021,145.4292 " fill="none" id="u4&lt;-op" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="1405.4562,423.7979,1394.6594,403.9776,1396.3607,416.8291,1383.5092,418.5304,1405.4562,423.7979" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[029bf51af5e68c107637fc4082b03e04]
+link ad to u4--><path d="M1612.875,215.9438 C1579.4625,276.2146 1535.8062,354.9792 1505.3729,409.8646 " fill="none" id="ad-&gt;u4" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="1499.4604,420.4979,1517.4711,406.8952,1505.0112,410.4738,1501.4326,398.0139,1499.4604,420.4979" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[3bfcd8bc41f2a281b0e21523d55c15fe]
+link ad to u5--><path d="M1718.1313,215.9438 C1762.1771,284.0292 1821.4854,375.7187 1856.5479,429.9167 " fill="none" id="ad-&gt;u5" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="1862.8042,439.5875,1859.3083,417.2896,1856.5848,429.9639,1843.9105,427.2405,1862.8042,439.5875" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[c395f0dda90880f5702b1f2034dc0784]
+link dev to u6--><path d="M2255,234.3917 C2255,290.5146 2255,357.7979 2255,407 " fill="none" id="dev-&gt;u6" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="2255,418.4813,2264.1667,397.8563,2255,407.0229,2245.8333,397.8563,2255,418.4813" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[5f75b6369ce606c95894b1f69ad0deef]
+reverse link u1 to u7--><path d="M231.4583,546.0125 C231.4583,596.6125 231.4583,665.5229 231.4583,712.2729 " fill="none" id="u1&lt;-u7" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="231.4583,534.2333,222.2917,554.8583,231.4583,545.6917,240.625,554.8583,231.4583,534.2333" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="103.125" x="233.75" y="633.4757">«extend»</text><!--MD5=[12128b134e3a78eadb9f9e2e1d71b9b8]
+reverse link u2 to u8--><path d="M632.5,542.5521 C632.5,592.6479 632.5,662.2458 632.5,710.0271 " fill="none" id="u2&lt;-u8" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="632.5,530.9104,623.3333,551.5354,632.5,542.3688,641.6667,551.5354,632.5,530.9104" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="103.125" x="634.7917" y="633.4757">«extend»</text><!--MD5=[0717aeadb3d1741419238e5965994a19]
+link u5 to k--><path d="M1909.1646,515.5104 C1943.9521,568.7458 2009.4479,669.0292 2045.7708,724.625 " fill="none" id="u5-&gt;k" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="2052.1875,734.4792,2048.5502,712.2039,2045.9072,724.8952,2033.2159,722.2523,2052.1875,734.4792" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="1991.4583" y="633.4757">«include»</text><!--MD5=[fbd47729d82bcbfb5a6c0ea86c383bbb]
+link u6 to k--><path d="M2220.075,534.2333 C2184.1875,589.8521 2129.1875,675.125 2097.1729,724.7396 " fill="none" id="u6-&gt;k" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="2090.7104,734.7542,2109.6041,722.4072,2096.9297,725.1306,2094.2063,712.4563,2090.7104,734.7542" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="2174.7917" y="633.4757">«include»</text><!--MD5=[ce112ff0d7c9adab32f685ffc710b835]
+@startuml
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype
+actor Operator as op
+actor Administrator as ad
+actor "Device /\nsimulator" as dev
+rectangle "Smart Drainage System" {
+  usecase "UC-01 View level\nand freshness" as u1
+  usecase "UC-02 Explore history\nand gaps" as u2
+  usecase "UC-03 Review events" as u3
+  usecase "UC-04 Check device\nand sensor health" as u4
+  usecase "UC-05 Set thresholds" as u5
+  usecase "UC-06 Submit\nmeasurement" as u6
+  usecase "UC-07 View time\nto critical" as u7
+  usecase "UC-08 Compare with\narchive (planned)" as u8 #white;line.dashed
+  usecase "Check API key" as k
+}
+op - -> u1
+op - -> u3
+op - -> u2
+u4 <- - op
+ad - -> u4
+ad - -> u5
+dev - -> u6
+u1 <.. u7 : <<extend>>
+u2 <.. u8 : <<extend>>
+u5 ..> k : <<include>>
+u6 ..> k : <<include>>
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

@@ -1,0 +1,31 @@
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype

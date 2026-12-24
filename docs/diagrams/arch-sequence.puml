@@ -1,0 +1,27 @@
+@startuml
+!include arch-style.iuml
+skinparam SequenceLifeLineBorderColor #666666
+skinparam ParticipantBackgroundColor #F5F8FB
+skinparam ParticipantBorderColor #444444
+skinparam SequenceGroupBodyBackgroundColor white
+skinparam ParticipantPadding 14
+hide footbox
+participant "Device" as d
+participant "Go API" as a
+database "PostgreSQL" as p
+participant "Dashboard" as u
+d -> a : POST measurement (session_id, seq)
+a -> p : one transaction: lock device row, insert,\nupdate contact, state and event
+a --> d : 201 stored (200 if duplicate)
+u -> a : GET /status every 2 s
+a --> u : level, state, last_valid_at, online
+group Wi-Fi outage
+  d ->x a : POST fails
+  d -> d : keep in buffer,\nretry after 1 to 30 s
+  a -> p : no contact for 15 s: OFFLINE event
+  u -> a : GET /status
+  a --> u : NO_DATA, pump INHIBITED, old level marked
+end
+d -> a : POST buffered records, oldest first
+a -> p : insert each record once, ONLINE event
+@enduml

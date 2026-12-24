@@ -1,0 +1,19 @@
+{
+  "readings": 1403,
+  "first": "2025-01-01T08:00:00",
+  "last": "2026-12-04T20:00:00",
+  "max_level_cm": 394.0,
+  "max_level_at": "2026-03-29T20:00:00",
+  "largest_12h_rise_cm": 194.0,
+  "largest_12h_rise_from": "2026-03-28T08:00:00",
+  "all_days": {
+    "pairs": 1382,
+    "mae_same_as_today_cm": 1.37,
+    "mae_linear_trend_cm": 2.02
+  },
+  "flood_season_15mar_30apr": {
+    "pairs": 188,
+    "mae_same_as_today_cm": 9.11,
+    "mae_linear_trend_cm": 13.21
+  }
+}

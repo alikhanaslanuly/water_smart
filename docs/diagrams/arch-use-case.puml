@@ -1,0 +1,28 @@
+@startuml
+!include arch-style.iuml
+actor Operator as op
+actor Administrator as ad
+actor "Device /\nsimulator" as dev
+rectangle "Smart Drainage System" {
+  usecase "UC-01 View level\nand freshness" as u1
+  usecase "UC-02 Explore history\nand gaps" as u2
+  usecase "UC-03 Review events" as u3
+  usecase "UC-04 Check device\nand sensor health" as u4
+  usecase "UC-05 Set thresholds" as u5
+  usecase "UC-06 Submit\nmeasurement" as u6
+  usecase "UC-07 View time\nto critical" as u7
+  usecase "UC-08 Compare with\narchive (planned)" as u8 #white;line.dashed
+  usecase "Check API key" as k
+}
+op --> u1
+op --> u3
+op --> u2
+u4 <-- op
+ad --> u4
+ad --> u5
+dev --> u6
+u1 <.. u7 : <<extend>>
+u2 <.. u8 : <<extend>>
+u5 ..> k : <<include>>
+u6 ..> k : <<include>>
+@enduml

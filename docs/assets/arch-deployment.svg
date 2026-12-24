@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="1349.7917px" preserveAspectRatio="none" style="width:1411px;height:1349px;" version="1.1" viewBox="0 0 1411 1349" width="1411.6667px" zoomAndPan="magnify"><defs/><g><!--MD5=[eb17e20daa0d10d56da683c99396f1f6]
+cluster Test stand--><polygon fill="#FAFAFA" points="882.2917,77.9167,905.2083,55,1361.25,55,1361.25,735.625,1338.3333,758.5417,882.2917,758.5417,882.2917,77.9167" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1338.3333" x2="1358.9583" y1="77.9167" y2="57.2917"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="882.2917" x2="1338.3333" y1="77.9167" y2="77.9167"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1338.3333" x2="1338.3333" y1="77.9167" y2="758.5417"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="128.3333" x="1048.4375" y="113.1578">Test stand</text><!--MD5=[3d67b846272ab09c325a505f02535bd7]
+cluster esp--><polygon fill="#FAFAFA" points="955.625,456.0417,978.5417,433.125,1287.9167,433.125,1287.9167,662.2917,1265,685.2083,955.625,685.2083,955.625,456.0417" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1265" x2="1285.625" y1="456.0417" y2="435.4167"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="955.625" x2="1265" y1="456.0417" y2="456.0417"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1265" x2="1265" y1="456.0417" y2="685.2083"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="155.8333" x="1034.6875" y="491.2828">ESP32 board</text><!--MD5=[b7b14e8444e3c5d78ccf181a2614e889]
+cluster pc--><polygon fill="#FAFAFA" points="50.4167,466.3542,73.3333,443.4375,827.2917,443.4375,827.2917,1299.375,804.375,1322.2917,50.4167,1322.2917,50.4167,466.3542" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="804.375" x2="825" y1="466.3542" y2="445.7292"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="50.4167" x2="804.375" y1="466.3542" y2="466.3542"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="804.375" x2="804.375" y1="466.3542" y2="1322.2917"/><text fill="#000000" font-family="Carlito" font-size="29.7917" font-weight="bold" lengthAdjust="spacingAndGlyphs" textLength="311.6667" x="273.8542" y="501.5953">Laptop, Docker Compose</text><!--MD5=[d8322213e5f4465576b8bf70cd9bce59]
+entity s--><rect fill="#F5F8FB" height="82.2001" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="192.5" x="918.9583" y="144.375"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="146.6667" x="941.875" y="195.6578">Level sensor</text><!--MD5=[1ab91d7279478d9ad45c70294f58e251]
+entity fw--><rect fill="#F5F8FB" height="89.0751" rx="6.875" ry="6.875" style="stroke: #444444; stroke-width: 3.4375;" width="178.75" x="1054.1667" y="540.8333"/><polygon fill="#F5F8FB" points="1193.9583,552.2917,1193.9583,584.375,1221.4583,584.375,1221.4583,566.0417,1207.7083,552.2917,1193.9583,552.2917" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1207.7083" x2="1207.7083" y1="552.2917" y2="566.0417"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="1221.4583" x2="1207.7083" y1="566.0417" y2="566.0417"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="110" x="1077.0833" y="598.9911">firmware</text><!--MD5=[08af8945a84acfe1eabc0963aa87c412]
+entity web--><polygon fill="#FAFAFA" points="478.9583,555.7292,501.875,532.8125,790.625,532.8125,790.625,615.0126,767.7083,637.9293,478.9583,637.9293,478.9583,555.7292" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="767.7083" x2="788.3333" y1="555.7292" y2="535.1042"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="478.9583" x2="767.7083" y1="555.7292" y2="555.7292"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="767.7083" x2="767.7083" y1="555.7292" y2="637.9293"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="220" x="513.3333" y="607.0119">web (nginx) :5173</text><!--MD5=[e2307af040e3f87d22824e7603ca28ec]
+entity api--><polygon fill="#FAFAFA" points="499.5833,923.5417,522.5,900.625,765.4167,900.625,765.4167,982.8251,742.5,1005.7418,499.5833,1005.7418,499.5833,923.5417" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="742.5" x2="763.125" y1="923.5417" y2="902.9167"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="499.5833" x2="742.5" y1="923.5417" y2="923.5417"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="742.5" x2="742.5" y1="923.5417" y2="1005.7418"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="174.1667" x="533.9583" y="974.8244">api (Go) :8080</text><!--MD5=[7468467f3b6b392f1d176d828c753b77]
+entity db--><polygon fill="#FAFAFA" points="465.2083,1203.125,488.125,1180.2083,790.625,1180.2083,790.625,1262.4084,767.7083,1285.3251,465.2083,1285.3251,465.2083,1203.125" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="767.7083" x2="788.3333" y1="1203.125" y2="1182.5"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="465.2083" x2="767.7083" y1="1203.125" y2="1203.125"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="767.7083" x2="767.7083" y1="1203.125" y2="1285.3251"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="233.75" x="499.5833" y="1254.4078">db (PostgreSQL 16)</text><!--MD5=[4c6b31d76d19e3076f3db3443371c2db]
+entity sim--><polygon fill="#FFFFFF" points="87.0833,555.7292,110,532.8125,398.75,532.8125,398.75,615.0126,375.8333,637.9293,87.0833,637.9293,87.0833,555.7292" style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><line style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" x1="375.8333" x2="396.4583" y1="555.7292" y2="535.1042"/><line style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" x1="87.0833" x2="375.8333" y1="555.7292" y2="555.7292"/><line style="stroke: #444444; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;" x1="375.8333" x2="375.8333" y1="555.7292" y2="637.9293"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="220" x="121.4583" y="607.0119">simulator (profile)</text><!--MD5=[c7004816a3f1911862cb3f241eb280b4]
+entity br--><polygon fill="#FAFAFA" points="456.0417,155.8333,478.9583,132.9167,813.5417,132.9167,813.5417,215.1168,790.625,238.0334,456.0417,238.0334,456.0417,155.8333" style="stroke: #444444; stroke-width: 3.4375;"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="790.625" x2="811.25" y1="155.8333" y2="135.2083"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="456.0417" x2="790.625" y1="155.8333" y2="155.8333"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="790.625" x2="790.625" y1="155.8333" y2="238.0334"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="265.8333" x="490.4167" y="207.1161">Browser: PC or phone</text><!--MD5=[c486c98292e85efa86d48198777086ab]
+link s to esp--><path d="M1011.1062,227.2646 C1008.5396,251.8714 1004.9861,285.9255 1001.087,323.2868 C999.1375,341.9675 997.1016,361.475 995.0594,381.0417 C994.0384,390.825 993.0157,400.6232 992.0016,410.3403 C991.4945,415.1988 990.9895,420.037 990.488,424.843 C990.2372,427.246 989.9872,429.6409 989.7382,432.0262 " fill="none" id="s-&gt;esp" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="989.7382,432.0262,1000.9964,412.4642,990.9277,420.6298,982.7621,410.5611,989.7382,432.0262" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="93.9583" x="1008.3333" y="335.5591">UART or</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="103.125" x="1003.75" y="369.1284">trig/echo</text><!--MD5=[2abe329b92ca428d7719cf6da07009ed]
+link esp to api--><path d="M955.4646,615.9646 C955.1291,616.4636 954.7896,616.9682 954.446,617.4782 C953.7589,618.4983 953.0556,619.5402 952.3364,620.6033 C950.8981,622.7295 949.3964,624.9403 947.8338,627.2299 C944.7087,631.8092 941.3403,636.7039 937.7491,641.8683 C930.5667,652.1971 922.4932,663.6044 913.6932,675.7237 C878.4932,724.201 831.6687,784.0708 783.75,831.875 C762.2312,853.3479 736.9083,874.5917 713.2125,893.0854 " fill="none" id="esp-&gt;api" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="703.8854,900.2813,725.8232,894.9755,712.9688,893.2966,714.6477,880.4421,703.8854,900.2813" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="199.375" x="813.5417" y="823.6841">Wi-Fi, HTTP JSON</text><!--MD5=[33f7845228b9e026567c265c9e1bc87b]
+link br to web--><path d="M634.7917,238.7917 C634.7917,310.8417 634.7917,442.4979 634.7917,520.5062 " fill="none" id="br-&gt;web" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="634.7917,532.5604,643.9583,511.9354,634.7917,521.1021,625.625,511.9354,634.7917,532.5604" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="57.2917" x="637.0833" y="352.7466">HTTP</text><!--MD5=[44e5c952b73b9c4d131ba4175e513f16]
+link web to api--><path d="M634.4708,638.3208 C634.0583,703.725 633.3479,817.7354 632.8896,888.5479 " fill="none" id="web-&gt;api" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="632.8208,900.3729,642.1052,879.8006,632.8863,888.9148,623.7722,879.6959,632.8208,900.3729" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="128.3333" x="634.7917" y="823.6841">/backend/*</text><!--MD5=[1b9dbcfdb69d97b7ce5f2d963fc4ed75]
+link api to db--><path d="M631.6521,1006.0646 C630.8958,1051.5313 629.7958,1118.5396 628.9708,1167.5354 " fill="none" id="api-&gt;db" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="628.7646,1179.5667,638.2834,1159.1018,628.961,1168.11,619.9528,1158.7876,628.7646,1179.5667" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="43.5417" x="632.5" y="1103.2674">SQL</text><!--MD5=[acae6b50584a921cc598b91f6e627627]
+link sim to api--><path d="M295.2125,638.7792 C334.7208,677.0729 390.3854,730.6521 440,776.875 C481.6396,815.6729 529.0542,858.5729 566.4083,892.1 " fill="none" id="sim-&gt;api" style="stroke: #333333; stroke-width: 2.2916666666666665; stroke-dasharray: 7.0,7.0;"/><polygon fill="#333333" points="575.6667,900.4187,566.4684,879.8078,567.1498,892.7535,554.204,893.4349,575.6667,900.4187" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[30c504a8d4ea2f650507a4ff902175fb]
+@startuml
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype
+node "Test stand" {
+  node "ESP32 board" as esp {
+    artifact "firmware" as fw
+  }
+  rectangle "Level sensor" as s
+  s - -> esp : UART or\ntrig/echo
+}
+node "Laptop, Docker Compose" as pc {
+  node "web (nginx) :5173" as web
+  node "api (Go) :8080" as api
+  node "db (PostgreSQL 16)" as db
+  node "simulator (profile)" as sim #white;line.dashed
+}
+node "Browser: PC or phone" as br
+esp - -> api : Wi-Fi, HTTP JSON
+br - -> web : HTTP
+web - -> api : /backend/*
+api - -> db : SQL
+sim ..> api
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>

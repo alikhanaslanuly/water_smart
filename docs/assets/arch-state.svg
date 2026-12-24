@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" contentScriptType="application/ecmascript" contentStyleType="text/css" height="751.6667px" preserveAspectRatio="none" style="width:884px;height:751px;" version="1.1" viewBox="0 0 884 751" width="884.5833px" zoomAndPan="magnify"><defs/><g><rect fill="#F5F8FB" height="95.6502" rx="28.6458" ry="28.6458" style="stroke: #444444; stroke-width: 3.4375;" width="220" x="325.4167" y="203.9583"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="121.4583" x="374.6875" y="243.7828">NO_DATA</text><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="197.0833" x="336.875" y="280.1495">pump INHIBITED</text><ellipse cx="435.4167" cy="41.25" fill="#000000" rx="22.9167" ry="22.9167" style="stroke: none; stroke-width: 2.2916666666666665;"/><rect fill="#F5F8FB" height="219.7001" rx="28.6458" ry="28.6458" style="stroke: #444444; stroke-width: 3.4375;" width="843.3333" x="13.75" y="508.75"/><rect fill="#FFFFFF" height="146.6667" rx="28.6458" ry="28.6458" style="stroke: #FFFFFF; stroke-width: 2.2916666666666665;" width="829.5833" x="20.625" y="574.9084"/><line style="stroke: #444444; stroke-width: 3.4375;" x1="13.75" x2="857.0833" y1="568.0334" y2="568.0334"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="307.0833" x="281.875" y="548.5744">Reading is fresh and valid</text><rect fill="#F5F8FB" height="91.6667" rx="28.6458" ry="28.6458" style="stroke: #444444; stroke-width: 3.4375;" width="132.9167" x="38.9583" y="596.6793"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="110" x="50.4167" y="652.6953">NORMAL</text><rect fill="#F5F8FB" height="91.6667" rx="28.6458" ry="28.6458" style="stroke: #444444; stroke-width: 3.4375;" width="146.6667" x="339.1667" y="596.6793"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="123.75" x="350.625" y="652.6953">WARNING</text><rect fill="#F5F8FB" height="91.6667" rx="28.6458" ry="28.6458" style="stroke: #444444; stroke-width: 3.4375;" width="128.3333" x="653.125" y="596.6793"/><text fill="#000000" font-family="Carlito" font-size="29.7917" lengthAdjust="spacingAndGlyphs" textLength="105.4167" x="664.5833" y="652.6953">CRITICAL</text><!--MD5=[6b87dde9a919884096b5d9df972397a4]
+link NORMAL to WARNING--><path d="M172.0583,642.5126 C217.4562,642.5126 277.9563,642.5126 326.9292,642.5126 " fill="none" id="NORMAL-&gt;WARNING" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="338.4562,642.5126,317.8312,633.3459,326.9979,642.5126,317.8312,651.6793,338.4562,642.5126" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="121.4583" x="194.7917" y="627.4467">level &gt;= 15</text><!--MD5=[42e98d96279d4681b6192010ce58afdf]
+link WARNING to CRITICAL--><path d="M486.2917,642.5126 C533.0646,642.5126 593.45,642.5126 640.75,642.5126 " fill="none" id="WARNING-&gt;CRITICAL" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="652.4604,642.5126,631.8354,633.3459,641.0021,642.5126,631.8354,651.6793,652.4604,642.5126" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="121.4583" x="508.75" y="627.4467">level &gt;= 20</text><!--MD5=[0dd786cb9dbb9326b23b804cb65c4484]
+reverse link NORMAL to WARNING--><path d="M183.0354,681.5397 C188.4667,683.3272 193.9437,684.8626 199.375,686.0543 C248.1187,696.8022 262.7854,696.1605 311.6667,686.0543 C320.6271,684.2209 329.7708,681.5168 338.7313,678.3772 " fill="none" id="NORMAL&lt;-WARNING" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="171.9208,677.5751,188.2552,693.151,182.7101,681.4331,194.428,675.8881,171.9208,677.5751" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="201.6667" y="677.8634">level &lt; 14</text><!--MD5=[a90cb3a27e353b666946a7709ebb2ebb]
+reverse link WARNING to CRITICAL--><path d="M497.2458,681.9522 C502.6313,683.5564 508.0167,684.9543 513.3333,686.0543 C562.2146,696.1605 576.95,697.0314 625.625,686.0543 C634.5625,684.0376 643.6604,681.0584 652.4604,677.5751 " fill="none" id="WARNING&lt;-CRITICAL" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="486.2687,678.3772,503.0053,693.5201,497.1554,681.9514,508.724,676.1015,486.2687,678.3772" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="107.7083" x="515.625" y="677.8634">level &lt; 19</text><!--MD5=[56daae859e89495cde76cfdbb8621948]
+link *start to N--><path d="M435.4167,64.8313 C435.4167,94.5771 435.4167,149.6229 435.4167,191.95 " fill="none" id="*start-&gt;N" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="435.4167,203.5229,444.5833,182.8979,435.4167,192.0646,426.25,182.8979,435.4167,203.5229" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><!--MD5=[08355dfb59990590ad645d55e68ad003]
+link F to N--><path d="M496.7417,508.7042 C514.0208,465.3229 524.7917,414.7917 511.0417,368.9583 C504.7854,348.15 493.4188,327.6396 481.3417,309.8563 " fill="none" id="F-&gt;N" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="474.6042,300.2542,478.9274,322.4066,481.1773,309.6397,493.9442,311.8896,474.6042,300.2542" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="270.4167" x="517.9167" y="414.6216">no valid reading for 15 s</text><!--MD5=[ac6dbc51d9d6f23016764bdb16ad196d]
+link N to F--><path d="M324.9583,293.0125 C291.0875,310.6583 257.675,335.3396 238.3333,368.9583 C212.3687,414.1042 232.6729,459.7771 268.5375,499.3542 " fill="none" id="N-&gt;F" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><polygon fill="#333333" points="276.925,508.2458,269.3786,486.9745,269.0382,499.9336,256.0791,499.5933,276.925,508.2458" style="stroke: #333333; stroke-width: 2.2916666666666665;"/><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="199.375" x="263.5417" y="397.4341">new valid reading</text><text fill="#000000" font-family="Carlito" font-size="27.5" lengthAdjust="spacingAndGlyphs" textLength="245.2083" x="240.625" y="431.0034">(hysteresis continues)</text><!--MD5=[77ce9e374a988ff347b48f7643dd94bb]
+@startuml
+skinparam {
+  BackgroundColor white
+  DefaultFontName Carlito
+  DefaultFontSize 13
+  DefaultFontColor black
+  ArrowColor #333333
+  ArrowFontColor black
+  ArrowFontSize 12
+  Shadowing false
+  RoundCorner 6
+  dpi 220
+  PackageBorderColor #777777
+  PackageFontColor black
+  RectangleBorderColor #444444
+  RectangleBackgroundColor #F5F8FB
+  ComponentBorderColor #444444
+  ComponentBackgroundColor #F5F8FB
+  DatabaseBorderColor #444444
+  DatabaseBackgroundColor #E8EFF6
+  UsecaseBorderColor #444444
+  UsecaseBackgroundColor #F5F8FB
+  ActorBorderColor #333333
+  ActorBackgroundColor white
+  NodeBorderColor #444444
+  NodeBackgroundColor #FAFAFA
+  NoteBackgroundColor white
+  NoteBorderColor #888888
+  ArtifactBackgroundColor #F5F8FB
+  ArtifactBorderColor #444444
+}
+hide stereotype
+skinparam StateBackgroundColor #F5F8FB
+skinparam StateBorderColor #444444
+hide empty description
+skinparam nodesep 40
+state "Reading is fresh and valid" as F {
+  state NORMAL
+  state WARNING
+  state CRITICAL
+  NORMAL -right-> WARNING : level >= 15
+  WARNING -right-> CRITICAL : level >= 20
+  WARNING -left-> NORMAL : level < 14
+  CRITICAL -left-> WARNING : level < 19
+}
+state "NO_DATA\npump INHIBITED" as N
+[*] - -> N
+F - -> N : no valid reading for 15 s
+N - -> F : new valid reading\n(hysteresis continues)
+@enduml
+
+PlantUML version 1.2020.02(Sun Mar 01 10:22:07 UTC 2020)
+(GPL source distribution)
+Java Runtime: OpenJDK Runtime Environment
+JVM: OpenJDK 64-Bit Server VM
+Java Version: 21.0.13.1+2-1-24.04.1-Ubuntu
+Operating System: Linux
+Default Encoding: UTF-8
+Language: en
+Country: US
+--></g></svg>
