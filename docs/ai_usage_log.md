@@ -40,6 +40,7 @@
 | **AI-05** | Week 4 (21–27 Dec 2026) | Effort & Risk Analysis (Sec. 8, 9) | Computing PERT estimates (169 h total, 47 h reserve) and expected risk losses (28.3 h, 10,030 ₸) from team-provided inputs. | Alikhan (A), Bekarys (B), Nursultan (N) | Team reviewed input O/M/P values, probabilities, and budget figures (Kaspi.kz, Ampermarket.kz, DFRobot). |
 | **AI-06** | Week 4 (21–27 Dec 2026) | Archive Data Analysis (Sec. 7) | Summarising Kazhydromet Esil River archive (1,403 rows, Jan 2025 – Dec 2026; 194 cm rise on 28 Mar 2026) and baseline comparison (1.4 cm vs. 2.0 cm linear trend). | Bekarys (B), Nursultan (N) | Verified against `experiments/archive_baseline` output; raw archive kept outside repository per R-16. |
 | **AI-07** | Week 4 (21–27 Dec 2026) | Evidence & Quality Check (Sec. 10, 12, Refs) | Drafting `docs/11-evidence-log.md`, verifying URLs/references [1]–[18], and checking the PA2 report against rubric criteria. | All | All 40 pull requests and 45 YouTrack cards cross-checked by team members before tagging `pa2`. |
+| **AI-08** | Week 4 (25 Dec 2026) | Progress report (`docs/14`) and slides | Drafting the progress report, estimating the effort of the finished work afterwards, calculating SV, SPI, velocity and forecast from the sprint plan, board and repository, drawing the burndown charts, running the 210 tests and the core scenario. | All | To be reviewed by the team in the pull request. |
 
 ---
 
@@ -62,3 +63,4 @@ Summarised in English; the original requests were in Russian.
 | AI-06 | Summarise the collected archive data and check the baseline comparison numbers. |
 | AI-07 | Check correctness of the source links and references and verify consistency with the evidence log. |
 | AI-07 | Verify the part prices and links listed in the budget table against local shop pages. |
+| AI-08 | Prepare the midterm progress report from the work already done, check it against all criteria twice and fix the gaps. |

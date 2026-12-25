@@ -40,7 +40,7 @@ Critically, alert states, trend ETA forecasts, and simulated pump decisions are 
 7. Finally, we disconnect the sensor while the board remains online — connectivity stays `Online`, while the level state transitions to `NO DATA / SENSOR FAULT`."
 
 ### [3:45 – 4:25] Slide 6 — Sensor & 25 cm Test Stand (Alikhan, 40 s)
-"I am responsible for the hardware layer and test stand. We compared three ultrasonic sensors by blind zone, power supply, and `3.3 V` compatibility with ESP32. Our primary candidate for the compact 25-centimeter vessel is `A02YYUW`, which has a 3-centimeter blind zone and UART output; our fallback is `JSN-SR04T V3.0` with a voltage divider on `ECHO`.  
+"I am responsible for the hardware layer and test stand. We compared three ultrasonic sensors by blind zone, power supply, and `3.3 V` compatibility with ESP32. For the first stand we use `JSN-SR04T` with a voltage divider on `ECHO`, because it is in local stock. `A02YYUW` has a smaller blind zone, 3 centimeters, but delivery takes 20 to 40 working days, so it is a later upgrade.  
 Water level is computed as calibrated mounting height minus measured air gap, and all stand runs are saved in a shared CSV format `data/stand/run_01.csv`. At this stage, physical calibration runs and sensor MAE are **not measured yet** — they are our next immediate hardware step. The firmware compiles and its logic passed three simulated 2-minute outages; the run on a real board is still ahead."
 
 ### [4:25 – 5:25] Slide 7 & Slide 8 — Experimental Results & Feedback Closure (Nursultan, 60 s)
