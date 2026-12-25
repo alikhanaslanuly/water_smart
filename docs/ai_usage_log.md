@@ -45,6 +45,20 @@
 
 ## 4. Team Responsibility & Integrity Statement
 
-1. **Human-in-the-Loop:** All AI-generated text, calculations, diagrams, and code drafts were reviewed, edited, and verified by the respective team members (Alikhan, Bekarys, Nursultan) before merging via pull requests.
-2. **No Fabricated Data:** No hardware accuracy results were generated or claimed. Physical sensor testing (`PB-01`–`PB-03`) has not started yet; all current metrics are explicitly marked as *simulation*.
+1. **Human-in-the-Loop:** All report text, calculations, links, and verification summaries were reviewed and confirmed by the team before submission.
+2. **No Fabricated Data:** No hardware accuracy measurements are claimed; physical sensor experiments (`PB-01`–`PB-03`) remain pending, and current results are marked as *simulation*.
 3. **Safety Boundary (FR-17 / NFR-12):** For the planned LLM explanation feature (`PB-11`), the model will only explain server-computed facts, will have no access to alarm or pump logic, and its output will carry a visible AI-generated label.
+
+---
+
+## 5. Key Prompts
+
+Summarised in English; the original requests were in Russian.
+
+| Related entry | Request |
+| :--- | :--- |
+| AI-01, AI-02, AI-05 | Draft the PA2 report against all criteria using the project files, PA1 and team data; check calculations and structure. |
+| AI-03, AI-04 | Prepare drafts of the firmware, hardware description and experiment scripts by the task plan; run the simulation and tests. |
+| AI-06 | Summarise the collected archive data and check the baseline comparison numbers. |
+| AI-07 | Check correctness of the source links and references and verify consistency with the evidence log. |
+| AI-07 | Verify the part prices and links listed in the budget table against local shop pages. |

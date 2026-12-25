@@ -32,7 +32,7 @@ A laboratory-scale prototype in which a water-level sensor (ESP32, or a reproduc
 | Frontend (`frontend/`) | Five views; the state of the API connection is described in [frontend/README.md](frontend/README.md) |
 | H3 delivery pilot (`experiments/h3_delivery/`) | Pilot on simulated devices |
 | ESP32 firmware (`iot/firmware/`) | Compiles, logic tested on a computer against the real API; **not yet run on a board** |
-| Sensor and wiring | A02YYUW recommended, drawings ready; not yet bought |
+| Sensor and wiring | JSN-SR04T for the first stand, A02YYUW as an upgrade; drawings ready, not yet bought |
 | Stand recordings, calibration, H1 (`data/stand/`, `experiments/h1_filters/`) | Scripts ready, **not measured** |
 | Field tests | Not part of this version |
 
@@ -59,6 +59,7 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
 | 12 | [Operator interview and evidence audit](docs/12-operator-interview-and-evidence-audit.md) |
 | 13 | [Project plan: effort, sprints, risks, supervisor feedback](docs/13-project-plan.md) |
+| — | [AI usage log](docs/ai_usage_log.md) |
 | — | [Evidence log: tasks, pull requests, commits](docs/11-evidence-log.md) |
 | — | [Hardware: sensor, wiring, geometry, prices](docs/12-hardware.md) |
 
