@@ -1,6 +1,6 @@
 # 11. Evidence Log (DIP-30)
 
-One row per task of the sprint 22 to 26 December 2026: card, pull request, commit, evidence, status. It answers the committee remark that individual contributions must be traceable by direct links. Checked against the repository (`main` at `011759c`) and the public YouTrack on 24 Dec 2026.
+One row per task of the sprint 22 to 26 December 2026: card, pull request, commit, evidence, status. It answers the committee remark that individual contributions must be traceable by direct links. Checked against the repository (`main` at `011759c`) and the public YouTrack on 24 Dec 2026, rows of pull requests #41 to #44 on 25 Dec 2026.
 
 **Rules.** A missing link is written as "none" and is never invented. A result obtained without hardware is marked "simulation". "Not measured" stays until the raw data is in the repository. The person who merges a pull request adds its number and commit here.
 
@@ -52,6 +52,8 @@ The team combines its parts, so these changes touch files of several owners. The
 | DIP-37 CI also checks firmware and Python | [SDS-41](https://siitwura.youtrack.cloud/issue/SDS-41) | [#36](https://github.com/alikhanaslanuly/water_smart/pull/36) | [`66cb7e1`](https://github.com/alikhanaslanuly/water_smart/commit/66cb7e1) | [ci.yml](../.github/workflows/ci.yml) | Merged |
 | DIP-13 Method for water quality | [SDS-19](https://siitwura.youtrack.cloud/issue/SDS-19) | [#37](https://github.com/alikhanaslanuly/water_smart/pull/37) | [`50964d9`](https://github.com/alikhanaslanuly/water_smart/commit/50964d9) | [09, section 8](09-verification-and-evaluation-plan.md#8-water-quality-planned-method-next-stage) | Merged |
 | DIP-39 Slides with H3 and hardware status | [SDS-43](https://siitwura.youtrack.cloud/issue/SDS-43) | [#38](https://github.com/alikhanaslanuly/water_smart/pull/38) | [`ca1e566`](https://github.com/alikhanaslanuly/water_smart/commit/ca1e566) | [08-slides.md](08-slides.md) | Merged |
+| DIP-30 Requirements, architecture, plan and prices updated | [SDS-36](https://siitwura.youtrack.cloud/issue/SDS-36) | [#41](https://github.com/alikhanaslanuly/water_smart/pull/41), [#42](https://github.com/alikhanaslanuly/water_smart/pull/42) | [`250745a`](https://github.com/alikhanaslanuly/water_smart/commit/250745a), [`f3309a4`](https://github.com/alikhanaslanuly/water_smart/commit/f3309a4) | [13-project-plan.md](13-project-plan.md) | Merged |
+| DIP-30 AI usage log | [SDS-36](https://siitwura.youtrack.cloud/issue/SDS-36) | [#43](https://github.com/alikhanaslanuly/water_smart/pull/43), [#44](https://github.com/alikhanaslanuly/water_smart/pull/44) | [`dff2039`](https://github.com/alikhanaslanuly/water_smart/commit/dff2039), [`99ce088`](https://github.com/alikhanaslanuly/water_smart/commit/99ce088) | [ai_usage_log.md](ai_usage_log.md) | Merged |
 
 Tasks of Pre-Defense 1 (October 2026) are pull requests [#1 to #13](https://github.com/alikhanaslanuly/water_smart/pulls?q=is%3Apr+is%3Amerged) and the plan in [10](10-project-management-and-risks.md#3-evidence-of-progressive-contributions).
 
@@ -60,7 +62,7 @@ Tasks of Pre-Defense 1 (October 2026) are pull requests [#1 to #13](https://gith
 | Remark | Done | Open |
 | --- | --- | --- |
 | Backend, database and connection to the interface exist only as a design | PR [#18](https://github.com/alikhanaslanuly/water_smart/pull/18), [#25](https://github.com/alikhanaslanuly/water_smart/pull/25), [#26](https://github.com/alikhanaslanuly/water_smart/pull/26), [#29](https://github.com/alikhanaslanuly/water_smart/pull/29) | Rehearsal of the whole demo |
-| Exact sensor model is not chosen | Three models compared, A02YYUW recommended: [12](12-hardware.md#1-choice-of-the-sensor) | Purchase |
+| Exact sensor model is not chosen | Three models compared; JSN-SR04T for the first stand, A02YYUW as an upgrade: [12](12-hardware.md#1-choice-of-the-sensor) | Purchase |
 | Voltage levels for 3.3 V logic, physical schematic | [Drawings and divider calculation](12-hardware.md#3-wiring) | [Measurement on the bench](12-hardware.md#4-check-before-the-sensor-is-connected-to-the-esp32) |
 | Links to YouTrack, commits and pull requests | This page | New rows after each merge |
 | Stand, 10 or more recordings, by 20 Dec 2026 | Logger, forms and procedure | Recordings: **not measured**, deadline passed, waiting for the sensor |

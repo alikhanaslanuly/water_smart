@@ -69,8 +69,11 @@ Expected loss is the probability multiplied by the impact. IDs continue the regi
 | R-15 | Budget overrun: price, delivery or a broken part | M 30% | M | 2 h, 12,000 ₸ | 0.6 h, 3,600 ₸ | A | Accept with a reserve; purchases are approved by all three | 80% of the budget is spent before calibration |
 | R-16 | Archive format or terms of use do not allow publication | M 25% | M | 6 h | 1.5 h | B | Mitigate: keep the files outside the repository, publish only the script and totals | No permission by week 6: show it only locally |
 | R-17 | The language model invents a number or costs too much | M 30% | M | 8 h, 5,000 ₸ | 2.4 h, 1,500 ₸ | B | Mitigate: numeric check, template text, spending cap | Any failed check: template only |
+| R-18 | The live demonstration fails: network, Docker or laptop | M 20% | H | 4 h | 0.8 h | All | Mitigate: second laptop with ready images, rehearsal, backup video | A rehearsal fails: show the backup video |
 
-Total exposure: 28.3 hours and 10,030 ₸. It is covered by the reserve of 47 hours and by the budget limit in [12](12-hardware.md#5-parts-and-prices).
+Added on 25 Dec 2026: R-18. The current status of every risk is in [14, section 6](14-progress-report.md#6-risks).
+
+Total exposure: 29.1 hours and 10,030 ₸. It is covered by the reserve of 47 hours and by the budget limit in [12](12-hardware.md#5-parts-and-prices).
 
 ## 5. Standards and national requirements
 

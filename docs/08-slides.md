@@ -75,8 +75,8 @@ Supervisor: **Shyryn Tutkyshbayeva**
 **Title:** Hardware Layer (Alikhan)
 
 - **Sensor candidates:**
-  - `A02YYUW` — `3 cm` blind zone, `3.3–5 V` supply, UART interface, `35 cm` mounting height (primary choice for the compact `25 cm` vessel).
-  - `JSN-SR04T V3.0` — `23 cm` blind zone, requires voltage divider on `ECHO` for ESP32 `3.3 V` logic.
+  - `A02YYUW` — `3 cm` blind zone, `3.3–5 V` supply, UART interface, `35 cm` mounting height (best for the compact `25 cm` vessel, planned upgrade: not in local stock).
+  - `JSN-SR04T V3.0` — `23 cm` blind zone, requires voltage divider on `ECHO` for ESP32 `3.3 V` logic, `55 cm` mounting height (**chosen for the first stand**, in local stock).
   - `A01NYUB` — `28 cm` blind zone, suited for deeper vessels.
 - **Level formula (ADR-06):** `level = calibrated_ref_height - air_gap_distance`.
 - **Shared stand CSV format:** `data/stand/run_01.csv` (`ts_utc, t_ms, raw_distance_cm, raw_level_cm, sensor_ok`).
@@ -118,7 +118,7 @@ Supervisor: **Shyryn Tutkyshbayeva**
 | Interviews & usability study | Protocol, SUS, `?variant=baseline`, outreach kit & 8 questions ready; interview after Jan 5 | `docs/11-usability-study.md`, `docs/usability/operator-interview-kit.md` |
 | CI & PR evidence | GitHub Actions CI workflow ready; evidence log tracked | `.github/workflows/ci.yml`, `docs/11-evidence-log.md` |
 | Water quality (pH/TDS/turbidity) | Methodology and recording template documented (`§9.5`), next phase | `docs/09` section 8, PDF §9.5 (*not measured*) |
-| Sensor model and `3.3 V` schematic | Three models compared, `A02YYUW` recommended; drawings and divider calculated, bench measurement *not done* | `docs/12-hardware.md` |
+| Sensor model and `3.3 V` schematic | Three models compared; `JSN-SR04T` for the first stand, `A02YYUW` as an upgrade; drawings and divider calculated, bench measurement *not done* | `docs/12-hardware.md` |
 | ESP32 firmware with buffer | Compiles, logic tested on a computer; real board *not measured* | `iot/firmware/` |
 | Public YouTrack | Opens without signing in | `https://siitwura.youtrack.cloud/` |
 | H1 calibration, H3 delivery | H1: scripts ready, *not measured*. H3: pilot, simulation | `experiments/h1_filters/`, `experiments/h3_delivery/` |
