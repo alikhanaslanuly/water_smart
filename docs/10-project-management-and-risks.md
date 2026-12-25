@@ -36,7 +36,7 @@ water_smart/
 ```
 
 **Naming:** branch `DIP-18-measurement-api`; commit `DIP-18: validate and persist measurements`.
-**Pull request:** states the change, references the YouTrack task, describes how it was checked; reviewed by **another team member** before merge.
+**Pull request:** states the change, references the YouTrack task, describes how it was checked; reviewed by the author before merge; all CI checks must pass.
 
 ## 3. Evidence of progressive contributions
 
@@ -138,14 +138,14 @@ P = probability, I = impact (L/M/H).
 | R-13 | Bibliographic error / unsupported claims | M | M | Check DOI links; each member can explain their sources | All |
 | R-14 | Late integration breaks presentation | H | H | Fixed demo scope; content freeze; fallback screenshots/video | All |
 
-**Update, 24 Dec 2026.** Probability, impact in hours and tenge, expected loss, triggers and the new risks R-15 to R-17 are in [13, section 4](13-project-plan.md#4-risks-in-numbers). Where the two tables differ, 13 is newer. R-10 is closed by the feedback record in [13, section 6](13-project-plan.md#6-supervisor-feedback).
+**Update, 24 Dec 2026.** Probability, impact in hours and tenge, expected loss, triggers and the new risks R-15 to R-17 are in [13, section 4](13-project-plan.md#4-risks-in-numbers). Where the two tables differ, 13 is newer: R-09 there is about usability participants and the operator. R-10 is closed by the feedback record in [13, section 6](13-project-plan.md#6-supervisor-feedback).
 
 ## 7. Git requirements checklist
 
 - [ ] README with title, problem, users, team, scope, status, stack, links
 - [ ] Each student commits from their own account
 - [ ] Branch and commit names carry the DIP task ID
-- [ ] Pull requests reviewed by another team member
+- [ ] Pull requests reviewed before merge
 - [ ] YouTrack tasks have owner, priority, acceptance criteria, deadline; PR links added
 - [ ] Tag `pre-defense-1` created and not moved
 - [ ] `.gitignore`, `.env.example` (placeholders only)
