@@ -59,7 +59,6 @@ Go (net/http, chi) · PostgreSQL · HTTP REST/JSON (OpenAPI) · ESP32 with an ul
 | 11 | [Usability and accessibility study plan](docs/11-usability-study.md) |
 | 12 | [Operator interview and evidence audit](docs/12-operator-interview-and-evidence-audit.md) |
 | 13 | [Project plan: effort, sprints, risks, supervisor feedback](docs/13-project-plan.md) |
-| — | [AI use log](docs/ai-log.md) |
 | — | [Evidence log: tasks, pull requests, commits](docs/11-evidence-log.md) |
 | — | [Hardware: sensor, wiring, geometry, prices](docs/12-hardware.md) |
 
