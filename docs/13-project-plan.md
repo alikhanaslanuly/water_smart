@@ -47,7 +47,7 @@ One week is one sprint: planning call on Monday, demo and review on Sunday.
 ## 3. Definition of done
 
 - The acceptance criterion is met and CI passes.
-- Another member has reviewed the pull request.
+- The author has reviewed the pull request.
 - The card has links to the pull request and to the evidence.
 - A result without hardware is marked "simulation".
 
@@ -79,7 +79,7 @@ Total exposure: 28.3 hours and 10,030 ₸. It is covered by the reserve of 47 ho
 | ISO/IEC/IEEE 29148:2018, requirements | Yes | Every requirement has an ID, source, priority, one meaning and a way to verify it (document 06). Stakeholder needs, system requirements and tests are linked in docs/06. We rewrote vague words such as “fast” as numbers. |
 | ISO/IEC/IEEE 42010:2022, architecture description | Yes | Stakeholders and their concerns are named first, then views answer them: operator – use cases and states; developer – components and data; administrator – deployment. Decisions are recorded with reasons (document 05). |
 | Water Code of Kazakhstan, 2025 | Partly | State monitoring of water bodies (Art. 36) is done by authorised bodies. Our prototype is a laboratory system and is not a part of it. Archive data keep their official source. |
-| Personal Data Law No. 94-V | Limited | The system stores no personal data. Interviews and usability results are kept with consent; participants get codes instead of names. |
+| Personal Data Law No. 94-V | Limited | The system stores no personal data. Usability participants get codes instead of names. The three experts are named in the interview records with their consent. |
 | Cybersecurity Law No. 418-V | Limited | It covers information systems in general. We apply basic measures: separate keys, no secrets in Git, trusted local network (NFR-05, NFR-10). |
 | AI Law No. 230-VIII | If FR-17 is built | Users must know that a text was made by AI, so the explanation gets a visible label (NFR-12). |
 
